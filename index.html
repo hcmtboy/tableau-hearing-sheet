@@ -95,6 +95,8 @@
     font-family: inherit;
     font-size: 14px;
   }
+  .field.full { grid-column: 1 / -1; }
+  .field.full textarea { min-height: 48px; }
 
   section.block {
     background: var(--panel);
@@ -188,8 +190,9 @@
 <div class="toolbar">
   <h1>Tableau導入 ヒアリングシート</h1>
   <span class="status" id="status"></span>
-  <button class="primary" id="btn-md">MDダウンロード</button>
-  <button class="primary" id="btn-pdf">PDF出力</button>
+  <button class="primary" id="btn-save">保存</button>
+  <button id="btn-md">MDダウンロード</button>
+  <button id="btn-pdf">PDF出力</button>
   <button class="ghost" id="btn-clear">入力クリア</button>
 </div>
 
@@ -213,6 +216,23 @@ const META = [
   { key: "interviewer",   label: "ヒアリング担当（自社）", type: "text" },
   { key: "contactPerson", label: "先方担当者 / 役職",     type: "text" },
   { key: "decisionMaker", label: "決裁者",                type: "text" },
+];
+
+const COMPANY = [
+  { key: "companyNameFull", label: "正式社名",                          kind: "text" },
+  { key: "industry",        label: "業種・業態",                        kind: "text" },
+  { key: "established",     label: "設立年",                            kind: "text" },
+  { key: "capital",         label: "資本金",                            kind: "text" },
+  { key: "employees",       label: "従業員数",                          kind: "text" },
+  { key: "locations",       label: "拠点数・店舗数",                    kind: "text" },
+  { key: "revenue",         label: "売上規模（年商）",                  kind: "text" },
+  { key: "hqAddress",       label: "本社所在地",                        kind: "text" },
+  { key: "website",         label: "Webサイト",                         kind: "text" },
+  { key: "department",      label: "担当部署",                          kind: "text" },
+  { key: "business",        label: "事業内容（主要事業・商品・サービス）", kind: "textarea" },
+  { key: "targetCustomer",  label: "ターゲット顧客・顧客層",            kind: "textarea" },
+  { key: "competition",     label: "競合・市場環境",                    kind: "textarea" },
+  { key: "itEnv",           label: "既存システム・IT環境",              kind: "textarea" },
 ];
 
 const SECTIONS = [
@@ -364,15 +384,49 @@ function getState() {
   return state;
 }
 
-function save() {
+let dirty = false;
+let autosaveTimer = null;
+
+function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
-    const s = document.getElementById("status");
-    s.textContent = "自動保存しました";
-    clearTimeout(save._t);
-    save._t = setTimeout(() => (s.textContent = ""), 1500);
+    return true;
   } catch (e) {
-    document.getElementById("status").textContent = "保存に失敗しました";
+    return false;
+  }
+}
+
+function refreshStatus() {
+  const s = document.getElementById("status");
+  if (dirty) {
+    s.textContent = "● 未保存の変更があります";
+    s.style.color = "#b45309";
+  } else {
+    s.textContent = "保存済み";
+    s.style.color = "#6b7280";
+  }
+}
+
+// 編集を検知したら未保存フラグを立て、安全網として下書きを自動保存する
+function onEdit() {
+  dirty = true;
+  refreshStatus();
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(persist, 600);
+}
+
+// 「保存」ボタン・MD出力時に呼ぶ明示保存。保存済み状態にする
+function saveExplicit() {
+  const s = document.getElementById("status");
+  if (persist()) {
+    dirty = false;
+    s.textContent = "保存しました ✓";
+    s.style.color = "#15803d";
+    clearTimeout(saveExplicit._t);
+    saveExplicit._t = setTimeout(refreshStatus, 1600);
+  } else {
+    s.textContent = "保存に失敗しました";
+    s.style.color = "#b91c1c";
   }
 }
 
@@ -413,6 +467,25 @@ function renderMeta() {
     wrap.append(input);
     grid.append(wrap);
   });
+}
+
+function renderCompany() {
+  const form = document.getElementById("form");
+  const block = el("section", { class: "block" });
+  block.append(el("h2", {}, "企業概要"));
+  const grid = el("div", { class: "meta-grid" });
+  COMPANY.forEach((f) => {
+    const wrap = el("div", { class: "field" + (f.kind === "textarea" ? " full" : "") });
+    wrap.append(el("label", {}, f.label));
+    if (f.kind === "textarea") {
+      wrap.append(el("textarea", { dataset: { key: f.key }, placeholder: "入力…" }));
+    } else {
+      wrap.append(el("input", { type: "text", dataset: { key: f.key } }));
+    }
+    grid.append(wrap);
+  });
+  block.append(grid);
+  form.append(block);
 }
 
 function renderSections() {
@@ -469,6 +542,17 @@ function generateMarkdown() {
     md += `| ${m.label} | ${(v[m.key] || "").replace(/\n/g, " ")} |\n`;
   });
   md += "\n";
+
+  // 企業概要
+  md += "## 企業概要\n\n";
+  md += "| 項目 | 内容 |\n| --- | --- |\n";
+  COMPANY.filter((f) => f.kind === "text").forEach((f) => {
+    md += `| ${f.label} | ${(v[f.key] || "").replace(/\n/g, " ")} |\n`;
+  });
+  md += "\n";
+  COMPANY.filter((f) => f.kind === "textarea").forEach((f) => {
+    md += `### ${f.label}\n\n${v[f.key] || "（未記入）"}\n\n`;
+  });
 
   SECTIONS.forEach((sec, si) => {
     md += `---\n\n## ${si + 1}. ${sec.title}\n\n`;
@@ -528,6 +612,20 @@ function buildDocHtml() {
   });
   h += "</table>";
 
+  // 企業概要
+  h += "<h2>企業概要</h2><table>";
+  COMPANY.filter((f) => f.kind === "text").forEach((f) => {
+    h += `<tr><th>${esc(f.label)}</th><td>${esc(v[f.key] || "")}</td></tr>`;
+  });
+  h += "</table>";
+  COMPANY.filter((f) => f.kind === "textarea").forEach((f) => {
+    const val = v[f.key] || "";
+    h += `<div class="qa-item"><div class="q-text">${esc(f.label)}</div>`;
+    h += val
+      ? `<div class="a-text">${esc(val)}</div></div>`
+      : `<div class="a-text a-empty">（未記入）</div></div>`;
+  });
+
   SECTIONS.forEach((sec, si) => {
     h += `<h2>${si + 1}. ${esc(sec.title)}</h2>`;
     if (sec.note) h += `<div class="blocknote">${esc(sec.note)}</div>`;
@@ -567,17 +665,32 @@ function exportPdf() {
    ============================================================ */
 function init() {
   renderMeta();
+  renderCompany();
   renderSections();
   load();
+  refreshStatus();
 
-  document.addEventListener("input", save);
-  document.addEventListener("change", save);
+  document.addEventListener("input", onEdit);
+  document.addEventListener("change", onEdit);
 
-  document.getElementById("btn-md").addEventListener("click", downloadMarkdown);
+  // ブラウザを閉じる・リロードしようとした際、未保存なら確認ダイアログを出す
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  document.getElementById("btn-save").addEventListener("click", saveExplicit);
+  document.getElementById("btn-md").addEventListener("click", () => {
+    downloadMarkdown();
+    saveExplicit();
+  });
   document.getElementById("btn-pdf").addEventListener("click", exportPdf);
   document.getElementById("btn-clear").addEventListener("click", () => {
     if (!confirm("入力内容をすべてクリアします。よろしいですか？")) return;
     localStorage.removeItem(STORAGE_KEY);
+    dirty = false; // 離脱警告を出さずにリロード
     location.reload();
   });
 }
