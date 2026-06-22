@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tableau導入 ヒアリングシート</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --border: #d9dde3;
+    --text: #1f2933;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --note-bg: #eef4ff;
+    --note-border: #b9d0ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ===== ツールバー ===== */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar h1 {
+    font-size: 16px;
+    margin: 0;
+    margin-right: auto;
+    font-weight: 700;
+  }
+  .toolbar .status {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 90px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  button:hover { background: #f0f2f5; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-dark); }
+  button.ghost { color: var(--muted); }
+
+  /* ===== フォーム ===== */
+  .app { max-width: 920px; margin: 24px auto; padding: 0 20px 80px; }
+
+  .meta {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input[type="text"], .field input[type="date"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  section.block {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  section.block > h2 {
+    font-size: 17px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  section.block > h2 .num {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .note {
+    background: var(--note-bg);
+    border: 1px solid var(--note-border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #374151;
+    margin: 8px 0 16px;
+  }
+
+  .qa { padding: 12px 0; border-top: 1px dashed var(--border); }
+  .qa:first-of-type { border-top: none; }
+  .qa .q {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .qa .q input[type="checkbox"] {
+    margin-top: 4px;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  textarea {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .memo-label { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: block; }
+  .task { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 14px; }
+  .task input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+  /* ===== 印刷用ドキュメント（画面では非表示） ===== */
+  #doc { display: none; }
+
+  @media print {
+    @page { margin: 16mm 14mm; }
+    body { background: #fff; }
+    .toolbar, .app { display: none !important; }
+    #doc { display: block; color: #000; font-size: 11pt; }
+    #doc h1 { font-size: 18pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
+    #doc h2 { font-size: 13pt; margin-top: 18px; border-bottom: 1px solid #999; padding-bottom: 3px; page-break-after: avoid; }
+    #doc table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+    #doc th, #doc td { border: 1px solid #999; padding: 5px 8px; text-align: left; }
+    #doc th { background: #eee; width: 30%; }
+    #doc .qa-item { margin: 8px 0; page-break-inside: avoid; }
+    #doc .q-text { font-weight: 700; }
+    #doc .a-text { margin: 2px 0 0 16px; white-space: pre-wrap; }
+    #doc .a-empty { color: #999; }
+    #doc .blocknote { font-style: italic; color: #444; margin: 4px 0 8px; }
+    #doc ul { margin: 4px 0; }
+  }
+
+  @media (max-width: 640px) {
+    .meta-grid { grid-template-columns: 1fr; }
+    .toolbar h1 { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>Tableau導入 ヒアリングシート</h1>
+  <span class="status" id="status"></span>
+  <button class="primary" id="btn-md">MDダウンロード</button>
+  <button class="primary" id="btn-pdf">PDF出力</button>
+  <button class="ghost" id="btn-clear">入力クリア</button>
+</div>
+
+<div class="app">
+  <div class="meta">
+    <div class="meta-grid" id="meta-grid"></div>
+  </div>
+  <div id="form"></div>
+</div>
+
+<div id="doc"></div>
+
+<script>
+/* ============================================================
+   スキーマ定義（MD出力と画面フォームの単一ソース）
+   ============================================================ */
+const META = [
+  { key: "caseName",      label: "案件名",                type: "text" },
+  { key: "clientName",    label: "クライアント名",        type: "text" },
+  { key: "fillDate",      label: "記入日",                type: "date" },
+  { key: "interviewer",   label: "ヒアリング担当（自社）", type: "text" },
+  { key: "contactPerson", label: "先方担当者 / 役職",     type: "text" },
+  { key: "decisionMaker", label: "決裁者",                type: "text" },
+];
+
+const SECTIONS = [
+  {
+    title: "プロジェクトの目的・背景",
+    items: [
+      { type: "qa", q: "このプロジェクトで最終的に実現したいことは何ですか？（1〜2文で）" },
+      { type: "qa", q: "現状の課題・困りごと（今どうやってデータを見ている？ Excel手作業 / 属人化 / 集計に時間がかかる 等）" },
+      { type: "qa", q: "Tableauで「これが見られたら成功」と言える状態は？（成功の定義）" },
+      { type: "qa", q: "過去にBIツール／ダッシュボードを導入した経験は？（Tableau / Power BI / Looker / 自作Excel 等）うまくいかなかった点は？" },
+    ],
+  },
+  {
+    title: "利用者・閲覧環境",
+    items: [
+      { type: "qa", q: "誰が見ますか？（経営層 / 現場管理者 / 一般社員 / 取引先 など、役割と人数）" },
+      { type: "qa", q: "利用者ごとに見たい粒度・関心は違いますか？（例: 経営層は全社サマリ、店長は自店舗のみ）" },
+      { type: "qa", q: "閲覧デバイス（PC / タブレット / スマホ / 大画面モニタ表示）" },
+      { type: "qa", q: "閲覧環境：Tableau Cloud / Tableau Server（オンプレ）/ Public / 未定" },
+      { type: "qa", q: "ライセンス状況（Creator / Explorer / Viewer の数、未契約か）" },
+      { type: "qa", q: "想定同時アクセス数・利用頻度（毎日 / 週次 / 月次）" },
+    ],
+  },
+  {
+    title: "データソース",
+    note: "複数システムのCSVをマージするのか、DB直結かで難易度が大きく変わるため必ず確認。",
+    items: [
+      { type: "qa", q: "データの発生元システムは？（POS / 基幹システム / 販売管理 / 会計 / 奉行 / kintone / スプレッドシート 等）" },
+      { type: "qa", q: "データの提供形式：CSV / Excel / DB（MySQL/PostgreSQL/SQL Server等）/ BigQuery / API / その他" },
+      { type: "qa", q: "文字コード・区切り（Shift-JIS / UTF-8、カンマ / タブ）と、ファイル名の命名規則" },
+      { type: "qa", q: "データの置き場所（Googleドライブ / 共有フォルダ / FTP / クラウドストレージ）と、自社からアクセスできるか" },
+      { type: "qa", q: "データ量（行数 / ファイルサイズ / 月あたり増加量）と保持したい履歴期間（過去何年分か）" },
+      { type: "qa", q: "複数ソースを結合する必要があるか？ある場合の結合キー（顧客ID / 店舗コード / 日付 等）は揃っているか" },
+      { type: "qa", q: "データの型・表記ゆれ問題（日付フォーマット、全角半角、コード桁数、欠損値）は把握しているか" },
+      { type: "qa", q: "マスタ類（店舗マスタ / 商品マスタ / カレンダー 等）は存在し、入手できるか" },
+    ],
+  },
+  {
+    title: "データ連携・更新（ETL / パイプライン）",
+    items: [
+      { type: "qa", q: "データの更新頻度（リアルタイム / 日次 / 週次 / 月次）と、何時時点のデータが欲しいか" },
+      { type: "qa", q: "元データは誰が・いつ・どうやって出力・配置しますか？（手動エクスポート / 自動連携）" },
+      { type: "qa", q: "前処理（クレンジング・マージ・集計）は Tableau Prep / Python等のスクリプト / 手作業 のどれを想定？" },
+      { type: "qa", q: "抽出(Extract)かライブ接続か。抽出の場合、自動更新スケジュールを組める環境か" },
+      { type: "qa", q: "パイプラインの運用者は誰か（自社 / クライアント側）。属人化させないための要件は？" },
+    ],
+  },
+  {
+    title: "分析要件・見たい指標",
+    items: [
+      { type: "qa", q: "最重要のKPI / 指標（売上 / 点数 / 客数 / 客単価 / 利益率 / 達成率 など）を優先順位つきで" },
+      { type: "qa", q: "分析軸（ディメンション）：期間（年/月/週/日）/ 店舗 / 商品カテゴリ / 顧客属性 / 担当者 など" },
+      { type: "qa", q: "比較したい切り口（前年同月比 / 予実 / 目標対比 / 店舗間ランキング 等）" },
+      { type: "qa", q: "ドリルダウンの階層（全社→エリア→店舗→商品 など）" },
+      { type: "qa", q: "計算が必要な指標（移動平均 / 構成比 / 累計 / ランキング / コホート 等）はあるか" },
+      { type: "qa", q: "既存で使っている集計ロジックや定義書はあるか（指標の定義ズレ防止のため重要）" },
+    ],
+  },
+  {
+    title: "ダッシュボード要件",
+    items: [
+      { type: "qa", q: "想定するダッシュボード（画面）の数とそれぞれの目的" },
+      { type: "qa", q: "各画面のメインユーザーと、見る頻度・シーン（朝礼で表示 / 月次会議資料 等）" },
+      { type: "qa", q: "必要なフィルター（期間 / 店舗 / カテゴリ 等）と、初期表示のデフォルト" },
+      { type: "qa", q: "インタラクション要件（ドリルダウン / ハイライト / ツールチップ詳細 / 画面遷移）" },
+      { type: "qa", q: "表現したいチャート種類のイメージ（KPIカード / 折れ線 / 棒 / 地図 / 表 / ヒートマップ）" },
+      { type: "qa", q: "エクスポート要件（PDF出力 / 画像 / データダウンロード / 定期メール配信）" },
+      { type: "qa", q: "参考にしたい既存資料・他社事例・イメージはあるか（あればもらう）" },
+    ],
+  },
+  {
+    title: "デザイン・UI要件",
+    items: [
+      { type: "qa", q: "ブランドカラー / ロゴ / フォントなどデザインガイドラインの有無" },
+      { type: "qa", q: "色のルール（良い=緑 / 悪い=赤 等）、強調したい数値" },
+      { type: "qa", q: "表記ルール（No Emoji 等）の指定はあるか" },
+    ],
+  },
+  {
+    title: "権限・セキュリティ",
+    items: [
+      { type: "qa", q: "利用者によって見られるデータ範囲を制限する必要があるか（例: 店長は自店舗のみ）→ 行レベルセキュリティ(RLS)の要否" },
+      { type: "qa", q: "個人情報・機密データの有無と、取り扱いルール（マスキング / 集計値のみ表示 等）" },
+      { type: "qa", q: "社外共有の有無（取引先に見せる等）と、その際の制約" },
+      { type: "qa", q: "認証方式（SSO / メール招待 等）の指定" },
+    ],
+  },
+  {
+    title: "運用・保守・教育",
+    items: [
+      { type: "qa", q: "公開後の修正・追加対応は誰が行うか（自社継続保守 / クライアント内製化）" },
+      { type: "qa", q: "クライアント側で自分たちで編集したいか（操作レクチャー / マニュアルの要否）" },
+      { type: "qa", q: "障害時（データ更新失敗など）の連絡フロー・責任分界点" },
+      { type: "qa", q: "本番(Prod)環境への反映ルール（誰が・いつ・どう承認して公開するか）" },
+    ],
+  },
+  {
+    title: "スケジュール・体制",
+    items: [
+      { type: "qa", q: "希望の公開時期 / 締め切り（決算期 / 会議に間に合わせたい等の事情）" },
+      { type: "qa", q: "マイルストーン（要件確定 / データ準備完了 / 初版レビュー / 本番公開）" },
+      { type: "qa", q: "クライアント側の窓口・データ提供担当は誰か（連絡レスポンスの速さも確認）" },
+      { type: "qa", q: "レビュー・フィードバックの頻度と方法（定例MTG / チャット 等）" },
+    ],
+  },
+  {
+    title: "予算・契約",
+    items: [
+      { type: "qa", q: "想定予算 / 費用感（初期構築費 + 月額保守 + ライセンス費の切り分け）" },
+      { type: "qa", q: "契約形態（請負 / 準委任 / 月額顧問）の希望" },
+      { type: "qa", q: "Tableauライセンス費用はどちらが負担するか" },
+    ],
+  },
+  {
+    title: "リスク・確認事項（自社内メモ）",
+    note: "ヒアリングを通じて見えた懸念点を記録。提案・見積もりの前提条件に反映する。",
+    items: [
+      { type: "memo", label: "データ品質リスク（表記ゆれ・欠損・結合キー不一致）" },
+      { type: "memo", label: "スコープが膨らみそうな要望" },
+      { type: "memo", label: "技術的に未確定な点" },
+      { type: "memo", label: "先方の意思決定スピード・体制リスク" },
+      { type: "memo", label: "その他" },
+    ],
+  },
+];
+
+const NEXT_ACTIONS = [
+  "不足項目の追加ヒアリング日程調整",
+  "サンプルデータの受領（最優先）",
+  "要件サマリ／提案書の作成",
+  "概算見積もりの提示",
+];
+
+const STORAGE_KEY = "tableau-hearing-sheet-v1";
+
+/* ============================================================
+   キー生成・状態管理
+   ============================================================ */
+function qaKey(si, ii)  { return `s${si}_${ii}`; }
+function chkKey(si, ii) { return `s${si}_${ii}_chk`; }
+function actKey(i)      { return `act_${i}`; }
+
+function getState() {
+  const state = {};
+  document.querySelectorAll("[data-key]").forEach((el) => {
+    const k = el.dataset.key;
+    state[k] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  return state;
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
+    const s = document.getElementById("status");
+    s.textContent = "自動保存しました";
+    clearTimeout(save._t);
+    save._t = setTimeout(() => (s.textContent = ""), 1500);
+  } catch (e) {
+    document.getElementById("status").textContent = "保存に失敗しました";
+  }
+}
+
+function load() {
+  let state = {};
+  try {
+    state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (e) {}
+  document.querySelectorAll("[data-key]").forEach((el) => {
+    const k = el.dataset.key;
+    if (!(k in state)) return;
+    if (el.type === "checkbox") el.checked = !!state[k];
+    else el.value = state[k];
+  });
+}
+
+/* ============================================================
+   フォーム描画
+   ============================================================ */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (k === "class") node.className = v;
+    else if (k === "dataset") Object.assign(node.dataset, v);
+    else if (k === "html") node.innerHTML = v;
+    else node.setAttribute(k, v);
+  });
+  children.forEach((c) => node.append(c));
+  return node;
+}
+
+function renderMeta() {
+  const grid = document.getElementById("meta-grid");
+  META.forEach((m) => {
+    const wrap = el("div", { class: "field" });
+    wrap.append(el("label", {}, m.label));
+    const input = el("input", { type: m.type, dataset: { key: m.key } });
+    wrap.append(input);
+    grid.append(wrap);
+  });
+}
+
+function renderSections() {
+  const form = document.getElementById("form");
+  SECTIONS.forEach((sec, si) => {
+    const block = el("section", { class: "block" });
+    const h2 = el("h2");
+    h2.append(el("span", { class: "num" }, `${si + 1}.`));
+    h2.append(document.createTextNode(sec.title));
+    block.append(h2);
+    if (sec.note) block.append(el("div", { class: "note" }, sec.note));
+
+    sec.items.forEach((it, ii) => {
+      if (it.type === "qa") {
+        const qa = el("div", { class: "qa" });
+        const q = el("div", { class: "q" });
+        q.append(el("input", { type: "checkbox", dataset: { key: chkKey(si, ii) }, title: "確認済み" }));
+        q.append(el("span", {}, it.q));
+        qa.append(q);
+        qa.append(el("textarea", { dataset: { key: qaKey(si, ii) }, placeholder: "回答を入力…" }));
+        block.append(qa);
+      } else if (it.type === "memo") {
+        const m = el("div", { class: "qa" });
+        m.append(el("span", { class: "memo-label" }, it.label));
+        m.append(el("textarea", { dataset: { key: qaKey(si, ii) }, placeholder: "メモを入力…" }));
+        block.append(m);
+      }
+    });
+    form.append(block);
+  });
+
+  // 次のアクション
+  const actBlock = el("section", { class: "block" });
+  actBlock.append(el("h2", {}, "次のアクション"));
+  NEXT_ACTIONS.forEach((a, i) => {
+    const t = el("div", { class: "task" });
+    t.append(el("input", { type: "checkbox", dataset: { key: actKey(i) } }));
+    t.append(el("span", {}, a));
+    actBlock.append(t);
+  });
+  form.append(actBlock);
+}
+
+/* ============================================================
+   Markdown 生成
+   ============================================================ */
+function generateMarkdown() {
+  const v = getState();
+  let md = "# Tableau導入 ヒアリングシート\n\n";
+  md += "> 新規案件のキックオフ・要件定義用。\n\n";
+
+  md += "| 項目 | 内容 |\n| --- | --- |\n";
+  META.forEach((m) => {
+    md += `| ${m.label} | ${(v[m.key] || "").replace(/\n/g, " ")} |\n`;
+  });
+  md += "\n";
+
+  SECTIONS.forEach((sec, si) => {
+    md += `---\n\n## ${si + 1}. ${sec.title}\n\n`;
+    if (sec.note) md += `> ${sec.note}\n\n`;
+    sec.items.forEach((it, ii) => {
+      if (it.type === "qa") {
+        const c = v[chkKey(si, ii)] ? "x" : " ";
+        md += `- [${c}] ${it.q}\n  - 回答: ${v[qaKey(si, ii)] || ""}\n`;
+      } else if (it.type === "memo") {
+        md += `- ${it.label}: ${v[qaKey(si, ii)] || ""}\n`;
+      }
+    });
+    md += "\n";
+  });
+
+  md += "## 次のアクション\n\n";
+  NEXT_ACTIONS.forEach((a, i) => {
+    const c = v[actKey(i)] ? "x" : " ";
+    md += `- [${c}] ${a}\n`;
+  });
+  md += "\n";
+  return md;
+}
+
+function fileBaseName() {
+  const v = getState();
+  const name = (v.caseName || "").trim().replace(/[\\/:*?"<>|\s]+/g, "_");
+  const date = (v.fillDate || "").trim();
+  return ["Tableauヒアリングシート", name, date].filter(Boolean).join("_");
+}
+
+function downloadMarkdown() {
+  const md = generateMarkdown();
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: fileBaseName() + ".md" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   PDF 出力（印刷ダイアログ → PDFとして保存）
+   ============================================================ */
+function esc(s) {
+  return String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+function buildDocHtml() {
+  const v = getState();
+  let h = "<h1>Tableau導入 ヒアリングシート</h1>";
+
+  h += "<table>";
+  META.forEach((m) => {
+    h += `<tr><th>${esc(m.label)}</th><td>${esc(v[m.key] || "")}</td></tr>`;
+  });
+  h += "</table>";
+
+  SECTIONS.forEach((sec, si) => {
+    h += `<h2>${si + 1}. ${esc(sec.title)}</h2>`;
+    if (sec.note) h += `<div class="blocknote">${esc(sec.note)}</div>`;
+    sec.items.forEach((it, ii) => {
+      if (it.type === "qa") {
+        const mark = v[chkKey(si, ii)] ? "☑" : "☐";
+        const ans = v[qaKey(si, ii)] || "";
+        h += `<div class="qa-item"><div class="q-text">${mark} ${esc(it.q)}</div>`;
+        h += ans
+          ? `<div class="a-text">${esc(ans)}</div></div>`
+          : `<div class="a-text a-empty">（未記入）</div></div>`;
+      } else if (it.type === "memo") {
+        const ans = v[qaKey(si, ii)] || "";
+        h += `<div class="qa-item"><div class="q-text">${esc(it.label)}</div>`;
+        h += ans
+          ? `<div class="a-text">${esc(ans)}</div></div>`
+          : `<div class="a-text a-empty">（未記入）</div></div>`;
+      }
+    });
+  });
+
+  h += "<h2>次のアクション</h2><ul>";
+  NEXT_ACTIONS.forEach((a, i) => {
+    h += `<li>${v[actKey(i)] ? "☑" : "☐"} ${esc(a)}</li>`;
+  });
+  h += "</ul>";
+  return h;
+}
+
+function exportPdf() {
+  document.getElementById("doc").innerHTML = buildDocHtml();
+  window.print();
+}
+
+/* ============================================================
+   初期化
+   ============================================================ */
+function init() {
+  renderMeta();
+  renderSections();
+  load();
+
+  document.addEventListener("input", save);
+  document.addEventListener("change", save);
+
+  document.getElementById("btn-md").addEventListener("click", downloadMarkdown);
+  document.getElementById("btn-pdf").addEventListener("click", exportPdf);
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    if (!confirm("入力内容をすべてクリアします。よろしいですか？")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
