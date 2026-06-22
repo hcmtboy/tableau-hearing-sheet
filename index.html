@@ -145,6 +145,54 @@
   .pager-label { font-size: 13px; color: var(--muted); }
   .pager button:disabled { opacity: .4; cursor: default; }
 
+  /* ===== 保存済み案件メニュー ===== */
+  .menu-wrap { position: relative; }
+  .menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 240px;
+    max-height: 340px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
+    padding: 6px;
+    z-index: 20;
+  }
+  .menu.open { display: block; }
+  .menu-empty { font-size: 13px; color: var(--muted); padding: 8px 10px; }
+  .menu-item { display: flex; align-items: center; gap: 4px; border-radius: 6px; }
+  .menu-item:hover { background: #f0f2f5; }
+  .menu-item.active { background: var(--note-bg); }
+  .menu-load {
+    flex: 1;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-load:hover { background: transparent; }
+  .menu-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .menu-del:hover { background: #fde2e1; color: #b91c1c; }
+
   /* ===== 印刷用ドキュメント（画面では非表示） ===== */
   #doc { display: none; }
 
@@ -175,10 +223,15 @@
   <div class="toolbar">
     <h1>Tableau導入 ヒアリングシート</h1>
     <span class="status" id="status"></span>
-    <button class="primary" id="btn-save">保存</button>
-    <button id="btn-md">MDダウンロード</button>
-    <button id="btn-pdf">PDF出力</button>
-    <button class="ghost" id="btn-clear">入力クリア</button>
+    <div class="menu-wrap" id="project-menu-wrap">
+      <button id="btn-projects" type="button">保存済み案件 ▾</button>
+      <div class="menu" id="project-menu"></div>
+    </div>
+    <button class="primary" id="btn-save" type="button">上書き保存</button>
+    <button class="primary" id="btn-save-new" type="button">新規保存</button>
+    <button id="btn-md" type="button">MDダウンロード</button>
+    <button id="btn-pdf" type="button">PDF出力</button>
+    <button class="ghost" id="btn-new" type="button">新規作成</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
 </div>
@@ -303,7 +356,9 @@ const SECTIONS = [
   },
 ];
 
-const STORAGE_KEY = "tableau-hearing-sheet-v1";
+const PROJECTS_KEY = "tableau-hearing-projects-v1"; // 保存済み案件の一覧
+const DRAFT_KEY = "tableau-hearing-draft-v1";       // 作業中の下書き（前回状態の復元用）
+const LEGACY_KEY = "tableau-hearing-sheet-v1";      // 旧バージョンの単一保存（移行用）
 
 /* ============================================================
    キー生成・状態取得
@@ -319,29 +374,75 @@ function getState() {
 }
 
 /* ============================================================
-   保存・未保存管理
+   案件の保存・読み込み（複数案件対応）
    ============================================================ */
-let dirty = false;
+let dirty = false;          // 現在の案件に対する未保存の変更
+let currentId = null;       // 読み込み中の案件ID（新規未保存なら null）
+let projects = [];          // 保存済み案件の配列 [{id, name, data, updatedAt}]
 let autosaveTimer = null;
+let idCounter = 0;
 
-function persist() {
+function loadProjects() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
+    projects = JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
+  } catch (e) {
+    projects = [];
+  }
+  if (!Array.isArray(projects)) projects = [];
+}
+
+function saveProjects() {
+  try {
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
     return true;
   } catch (e) {
     return false;
   }
 }
 
+function persistDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ currentId, data: getState() }));
+  } catch (e) {}
+}
+
+function newId() {
+  idCounter += 1;
+  return "p" + Date.now() + "_" + idCounter;
+}
+
+function currentProject() {
+  return projects.find((p) => p.id === currentId) || null;
+}
+
+// フォーム全体に値を流し込む（data に無いキーは空にする）
+function applyState(data) {
+  data = data || {};
+  document.querySelectorAll("[data-key]").forEach((node) => {
+    node.value = node.dataset.key in data ? data[node.dataset.key] : "";
+  });
+}
+
 function refreshStatus() {
   const s = document.getElementById("status");
+  const proj = currentProject();
+  const name = proj ? proj.name : "新規（未保存案件）";
   if (dirty) {
-    s.textContent = "● 未保存の変更があります";
+    s.textContent = `${name}・● 未保存`;
     s.style.color = "#b45309";
   } else {
-    s.textContent = "保存済み";
+    s.textContent = `${name}・保存済み`;
     s.style.color = "#6b7280";
   }
+}
+
+// 一時的なメッセージを表示し、少し後でステータス表示へ戻す
+function flashStatus(text, color) {
+  const s = document.getElementById("status");
+  s.textContent = text;
+  s.style.color = color || "#15803d";
+  clearTimeout(flashStatus._t);
+  flashStatus._t = setTimeout(refreshStatus, 1800);
 }
 
 // 編集を検知したら未保存にし、安全網として下書きを自動保存
@@ -349,33 +450,113 @@ function onEdit() {
   dirty = true;
   refreshStatus();
   clearTimeout(autosaveTimer);
-  autosaveTimer = setTimeout(persist, 600);
+  autosaveTimer = setTimeout(persistDraft, 600);
 }
 
-// 「保存」ボタン・MD出力時の明示保存
-function saveExplicit() {
-  const s = document.getElementById("status");
-  if (persist()) {
-    dirty = false;
-    s.textContent = "保存しました ✓";
-    s.style.color = "#15803d";
-    clearTimeout(saveExplicit._t);
-    saveExplicit._t = setTimeout(refreshStatus, 1600);
-  } else {
-    s.textContent = "保存に失敗しました";
-    s.style.color = "#b91c1c";
+function defaultName() {
+  const v = getState();
+  return (v.caseName || v.clientName || "").trim() || "無題案件";
+}
+
+// 新規保存：名前を付けて新しい案件として保存
+function saveNew() {
+  const name = (prompt("案件名を入力して新規保存します。", defaultName()) || "").trim();
+  if (!name) return;
+  const proj = { id: newId(), name, data: getState(), updatedAt: Date.now() };
+  projects.push(proj);
+  currentId = proj.id;
+  dirty = false;
+  saveProjects();
+  persistDraft();
+  renderProjectMenu();
+  flashStatus(`「${name}」を新規保存しました`);
+}
+
+// 上書き保存：読み込み中の案件を更新（未読込なら新規保存に切替）
+function saveOverwrite() {
+  const proj = currentProject();
+  if (!proj) {
+    saveNew();
+    return;
   }
+  proj.data = getState();
+  proj.updatedAt = Date.now();
+  dirty = false;
+  saveProjects();
+  persistDraft();
+  renderProjectMenu();
+  flashStatus(`「${proj.name}」に上書き保存しました`);
 }
 
-function load() {
-  let state = {};
-  try {
-    state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-  } catch (e) {}
-  document.querySelectorAll("[data-key]").forEach((node) => {
-    const k = node.dataset.key;
-    if (k in state) node.value = state[k];
+function loadProject(id) {
+  const proj = projects.find((p) => p.id === id);
+  if (!proj) return;
+  if (dirty && !confirm("未保存の変更があります。破棄して読み込みますか？")) return;
+  applyState(proj.data);
+  currentId = id;
+  dirty = false;
+  persistDraft();
+  renderProjectMenu();
+  closeProjectMenu();
+  setActive(TAB_ORDER[0].id);
+  flashStatus(`「${proj.name}」を読み込みました`, "#15803d");
+}
+
+function deleteProject(id) {
+  const proj = projects.find((p) => p.id === id);
+  if (!proj) return;
+  if (!confirm(`案件「${proj.name}」を削除します。よろしいですか？`)) return;
+  projects = projects.filter((p) => p.id !== id);
+  if (currentId === id) currentId = null;
+  saveProjects();
+  persistDraft();
+  renderProjectMenu();
+  refreshStatus();
+}
+
+function newSheet() {
+  if (dirty && !confirm("未保存の変更があります。破棄して新規作成しますか？")) return;
+  applyState({});
+  currentId = null;
+  dirty = false;
+  persistDraft();
+  renderProjectMenu();
+  setActive(TAB_ORDER[0].id);
+  flashStatus("新規案件を作成しました", "#6b7280");
+}
+
+/* ===== 保存済み案件メニュー ===== */
+function renderProjectMenu() {
+  const menu = document.getElementById("project-menu");
+  if (!menu) return;
+  menu.replaceChildren();
+  if (!projects.length) {
+    menu.append(el("div", { class: "menu-empty" }, "保存された案件はありません"));
+    return;
+  }
+  const sorted = projects.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+  sorted.forEach((p) => {
+    const row = el("div", { class: "menu-item" + (p.id === currentId ? " active" : "") });
+    const label = el("button", { class: "menu-load", type: "button" }, (p.id === currentId ? "● " : "") + p.name);
+    label.addEventListener("click", () => loadProject(p.id));
+    const del = el("button", { class: "menu-del", type: "button", title: "削除" }, "×");
+    del.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      deleteProject(p.id);
+    });
+    row.append(label, del);
+    menu.append(row);
   });
+}
+
+function toggleProjectMenu() {
+  const m = document.getElementById("project-menu");
+  if (m) m.classList.toggle("open");
+}
+
+function closeProjectMenu() {
+  const m = document.getElementById("project-menu");
+  if (m) m.classList.remove("open");
 }
 
 /* ============================================================
@@ -599,7 +780,25 @@ function exportPdf() {
    ============================================================ */
 function init() {
   renderAll();
-  load();
+  loadProjects();
+
+  // 前回の作業状態（下書き）を復元。無ければ旧バージョンの保存から移行
+  let draft = null;
+  try {
+    draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+  } catch (e) {}
+  if (!draft) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy) draft = { currentId: null, data: legacy };
+    } catch (e) {}
+  }
+  if (draft) {
+    applyState(draft.data);
+    currentId = draft.currentId && projects.some((p) => p.id === draft.currentId) ? draft.currentId : null;
+  }
+
+  renderProjectMenu();
   refreshStatus();
   setActive(TAB_ORDER[0].id);
 
@@ -614,23 +813,26 @@ function init() {
     }
   });
 
-  document.getElementById("btn-save").addEventListener("click", saveExplicit);
-  document.getElementById("btn-md").addEventListener("click", () => {
-    downloadMarkdown();
-    saveExplicit();
+  document.getElementById("btn-projects").addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleProjectMenu();
   });
+  document.getElementById("btn-save").addEventListener("click", saveOverwrite);
+  document.getElementById("btn-save-new").addEventListener("click", saveNew);
+  document.getElementById("btn-md").addEventListener("click", downloadMarkdown);
   document.getElementById("btn-pdf").addEventListener("click", exportPdf);
+  document.getElementById("btn-new").addEventListener("click", newSheet);
   document.getElementById("prev").addEventListener("click", () => {
     if (activeIndex > 0) setActive(TAB_ORDER[activeIndex - 1].id);
   });
   document.getElementById("next").addEventListener("click", () => {
     if (activeIndex < TAB_ORDER.length - 1) setActive(TAB_ORDER[activeIndex + 1].id);
   });
-  document.getElementById("btn-clear").addEventListener("click", () => {
-    if (!confirm("入力内容をすべてクリアします。よろしいですか？")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    dirty = false; // 離脱警告を出さずにリロード
-    location.reload();
+
+  // メニュー外をクリックしたら閉じる
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("project-menu-wrap");
+    if (wrap && !wrap.contains(e.target)) closeProjectMenu();
   });
 }
 
