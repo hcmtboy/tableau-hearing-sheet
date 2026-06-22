@@ -30,15 +30,45 @@
   .toolbar {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
+    padding: 10px 18px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .toolbar h1 { font-size: 16px; margin: 0; margin-right: auto; font-weight: 700; }
-  .toolbar .status { font-size: 12px; color: var(--muted); min-width: 130px; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand h1 { font-size: 15px; margin: 0; font-weight: 700; }
+  .brand-icon { color: var(--accent); display: inline-flex; }
+  .brand .brand-icon svg { width: 20px; height: 20px; }
+  .spacer { flex: 1 1 auto; }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .divider { width: 1px; align-self: stretch; background: var(--border); margin: 4px 2px; }
 
+  /* アイコン共通 */
+  .icon { display: inline-flex; }
+  .icon svg { width: 16px; height: 16px; display: block; }
+
+  /* ステータスバッジ（現在の案件名＋保存状態を色で表現） */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-badge.is-saved   { color: #475569; background: #eef2f6; }
+  .status-badge.is-unsaved { color: #b45309; background: #fef3c7; }
+  .status-badge.is-ok      { color: #15803d; background: #dcfce7; }
+  .status-badge.is-warn    { color: #b45309; background: #fef3c7; }
+  .status-badge.is-err     { color: #b91c1c; background: #fee2e2; }
+
+  /* ボタン体系（優先度: primary > secondary > soft > ghost） */
   button {
     font-family: inherit;
     font-size: 14px;
@@ -48,12 +78,22 @@
     padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
     transition: background .12s, border-color .12s;
   }
   button:hover { background: #f0f2f5; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button .icon { margin-right: 6px; }
+  button .icon.icon-after { margin-right: 0; margin-left: 6px; }
+
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
   button.primary:hover { background: var(--accent-dark); }
-  button.ghost { color: var(--muted); }
+  button.btn-secondary { background: #fff; color: var(--accent); border-color: var(--accent); }
+  button.btn-secondary:hover { background: #eff4ff; }
+  button.btn-soft { background: #f1f5f9; color: #334155; border-color: transparent; }
+  button.btn-soft:hover { background: #e2e8f0; }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  button.ghost:hover { background: #f0f2f5; }
 
   /* ===== タブバー ===== */
   .tabs {
@@ -73,7 +113,11 @@
     border-radius: 6px;
     font-size: 13px;
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
+  .tabs button .icon { margin: 0; }
   .tabs button:hover { background: #f0f2f5; }
   .tabs button.active { background: var(--accent); color: #fff; }
 
@@ -86,7 +130,9 @@
     border-radius: 10px;
     padding: 20px 22px;
   }
-  .block > h2 { font-size: 17px; margin: 0 0 14px; }
+  .block > h2 { font-size: 17px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .block > h2 .icon { color: var(--accent); }
+  .block > h2 .icon svg { width: 18px; height: 18px; }
 
   .panel { display: none; }
   .panel.active { display: block; }
@@ -169,6 +215,7 @@
   .menu-item.active { background: var(--note-bg); }
   .menu-load {
     flex: 1;
+    min-width: 0;
     text-align: left;
     border: none;
     background: transparent;
@@ -176,21 +223,20 @@
     font-size: 14px;
     cursor: pointer;
     border-radius: 6px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .menu-load:hover { background: transparent; }
+  .menu-load .icon { color: var(--muted); }
+  .menu-item.active .menu-load .icon { color: var(--accent); }
+  .menu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu-del {
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
-    padding: 4px 8px;
+    padding: 6px 8px;
     cursor: pointer;
     border-radius: 6px;
   }
+  .menu-del .icon { margin: 0; }
   .menu-del:hover { background: #fde2e1; color: #b91c1c; }
 
   /* ===== 印刷用ドキュメント（画面では非表示） ===== */
@@ -221,17 +267,26 @@
 
 <div class="topbar">
   <div class="toolbar">
-    <h1>Tableau導入 ヒアリングシート</h1>
-    <span class="status" id="status"></span>
+    <div class="brand">
+      <span class="brand-icon" data-icon="title"></span>
+      <h1>ヒアリングシート</h1>
+    </div>
     <div class="menu-wrap" id="project-menu-wrap">
-      <button id="btn-projects" type="button">保存済み案件 ▾</button>
+      <button id="btn-projects" class="ghost" data-icon="folder" type="button">保存済み案件</button>
       <div class="menu" id="project-menu"></div>
     </div>
-    <button class="primary" id="btn-save" type="button">上書き保存</button>
-    <button class="primary" id="btn-save-new" type="button">新規保存</button>
-    <button id="btn-md" type="button">MDダウンロード</button>
-    <button id="btn-pdf" type="button">PDF出力</button>
-    <button class="ghost" id="btn-new" type="button">新規作成</button>
+    <span class="status-badge is-saved" id="status"></span>
+    <div class="spacer"></div>
+    <div class="group">
+      <button class="primary" id="btn-save" data-icon="save" type="button">上書き保存</button>
+      <button class="btn-secondary" id="btn-save-new" data-icon="file-plus" type="button">新規保存</button>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <button class="btn-soft" id="btn-md" data-icon="download" type="button" title="Markdownでダウンロード">MD</button>
+      <button class="btn-soft" id="btn-pdf" data-icon="printer" type="button" title="PDFで出力（印刷）">PDF</button>
+    </div>
+    <button class="ghost" id="btn-new" data-icon="new" type="button">新規作成</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
 </div>
@@ -239,9 +294,9 @@
 <div class="app">
   <div id="panels"></div>
   <div class="pager">
-    <button id="prev">← 前へ</button>
+    <button id="prev" class="btn-soft" data-icon="chevron-left" type="button">前へ</button>
     <span class="pager-label" id="pager-label"></span>
-    <button id="next">次へ →</button>
+    <button id="next" class="btn-soft" data-icon-after="chevron-right" type="button">次へ</button>
   </div>
 </div>
 
@@ -426,21 +481,17 @@ function applyState(data) {
 function refreshStatus() {
   const s = document.getElementById("status");
   const proj = currentProject();
-  const name = proj ? proj.name : "新規（未保存案件）";
-  if (dirty) {
-    s.textContent = `${name}・● 未保存`;
-    s.style.color = "#b45309";
-  } else {
-    s.textContent = `${name}・保存済み`;
-    s.style.color = "#6b7280";
-  }
+  const name = proj ? proj.name : "新規（未保存）";
+  s.className = "status-badge " + (dirty ? "is-unsaved" : "is-saved");
+  s.textContent = name + (dirty ? "・未保存" : "・保存済み");
 }
 
 // 一時的なメッセージを表示し、少し後でステータス表示へ戻す
-function flashStatus(text, color) {
+// tone: is-ok（緑） / is-warn（橙） / is-err（赤） / is-saved（灰）
+function flashStatus(text, tone) {
   const s = document.getElementById("status");
+  s.className = "status-badge " + (tone || "is-ok");
   s.textContent = text;
-  s.style.color = color || "#15803d";
   clearTimeout(flashStatus._t);
   flashStatus._t = setTimeout(refreshStatus, 1800);
 }
@@ -499,7 +550,7 @@ function loadProject(id) {
   renderProjectMenu();
   closeProjectMenu();
   setActive(TAB_ORDER[0].id);
-  flashStatus(`「${proj.name}」を読み込みました`, "#15803d");
+  flashStatus(`「${proj.name}」を読み込みました`);
 }
 
 function deleteProject(id) {
@@ -522,7 +573,7 @@ function newSheet() {
   persistDraft();
   renderProjectMenu();
   setActive(TAB_ORDER[0].id);
-  flashStatus("新規案件を作成しました", "#6b7280");
+  flashStatus("新規案件を作成しました", "is-saved");
 }
 
 /* ===== 保存済み案件メニュー ===== */
@@ -537,9 +588,12 @@ function renderProjectMenu() {
   const sorted = projects.slice().sort((a, b) => b.updatedAt - a.updatedAt);
   sorted.forEach((p) => {
     const row = el("div", { class: "menu-item" + (p.id === currentId ? " active" : "") });
-    const label = el("button", { class: "menu-load", type: "button" }, (p.id === currentId ? "● " : "") + p.name);
+    const label = el("button", { class: "menu-load", type: "button" });
+    label.append(makeIcon(p.id === currentId ? "folder" : "file-text"));
+    label.append(el("span", { class: "menu-name" }, p.name));
     label.addEventListener("click", () => loadProject(p.id));
-    const del = el("button", { class: "menu-del", type: "button", title: "削除" }, "×");
+    const del = el("button", { class: "menu-del", type: "button", title: "削除" });
+    del.append(makeIcon("trash"));
     del.addEventListener("click", (ev) => {
       ev.stopPropagation();
       deleteProject(p.id);
@@ -573,6 +627,71 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/* ============================================================
+   アイコン（Lucide ベースの SVG。絵文字は使わない）
+   ============================================================ */
+const ICONS = {
+  title: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>',
+  "file-plus": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V2h12v7"/><path d="M6 14h12v8H6z"/>',
+  new: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+  "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
+  building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+  "bar-chart": '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  dashboard: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+};
+
+const PANEL_ICONS = {
+  case: "file-text",
+  company: "building",
+  purpose: "target",
+  users: "users",
+  data: "database",
+  metrics: "bar-chart",
+  dashboard: "dashboard",
+  security: "shield",
+  schedule: "calendar",
+  memo: "clipboard",
+};
+
+function makeIcon(name) {
+  const span = document.createElement("span");
+  span.className = "icon";
+  span.innerHTML =
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  return span;
+}
+
+function panelHeading(iconName, text) {
+  const h = el("h2");
+  h.append(makeIcon(iconName));
+  h.append(document.createTextNode(text));
+  return h;
+}
+
+function injectIcons() {
+  document.querySelectorAll("[data-icon]").forEach((n) => {
+    n.insertBefore(makeIcon(n.dataset.icon), n.firstChild);
+  });
+  document.querySelectorAll("[data-icon-after]").forEach((n) => {
+    const ic = makeIcon(n.dataset.iconAfter);
+    ic.classList.add("icon-after");
+    n.append(ic);
+  });
+}
+
 function buildField(label, key, kind) {
   const wrap = el("div", { class: "field" + (kind === "textarea" ? " full" : "") });
   wrap.append(el("label", {}, label));
@@ -591,7 +710,7 @@ function renderAll() {
 
   // 案件情報
   const casePanel = el("section", { class: "panel block", dataset: { panel: "case" } });
-  casePanel.append(el("h2", {}, "案件情報"));
+  casePanel.append(panelHeading(PANEL_ICONS.case, "案件情報"));
   const caseGrid = el("div", { class: "meta-grid" });
   META.forEach((m) => caseGrid.append(buildField(m.label, m.key, m.type)));
   casePanel.append(caseGrid);
@@ -599,7 +718,7 @@ function renderAll() {
 
   // 企業概要
   const compPanel = el("section", { class: "panel block", dataset: { panel: "company" } });
-  compPanel.append(el("h2", {}, "企業概要"));
+  compPanel.append(panelHeading(PANEL_ICONS.company, "企業概要"));
   const compGrid = el("div", { class: "meta-grid" });
   COMPANY.forEach((f) => compGrid.append(buildField(f.label, f.key, f.kind)));
   compPanel.append(compGrid);
@@ -608,7 +727,7 @@ function renderAll() {
   // 設問セクション
   SECTIONS.forEach((sec, si) => {
     const p = el("section", { class: "panel block", dataset: { panel: sec.id } });
-    p.append(el("h2", {}, sec.title));
+    p.append(panelHeading(PANEL_ICONS[sec.id] || "file-text", sec.title));
     if (sec.note) p.append(el("div", { class: "note" }, sec.note));
     sec.items.forEach((it, ii) => {
       const wrap = el("div", { class: "qa" });
@@ -625,7 +744,9 @@ function renderAll() {
   // DOMへ反映＋タブ生成
   list.forEach((t, i) => {
     panels.append(t.node);
-    const btn = el("button", { dataset: { target: t.id } }, `${i + 1}. ${t.title}`);
+    const btn = el("button", { dataset: { target: t.id } });
+    btn.append(makeIcon(PANEL_ICONS[t.id] || "file-text"));
+    btn.append(document.createTextNode(`${i + 1}. ${t.title}`));
     btn.addEventListener("click", () => setActive(t.id));
     tabs.append(btn);
   });
@@ -780,6 +901,7 @@ function exportPdf() {
    ============================================================ */
 function init() {
   renderAll();
+  injectIcons();
   loadProjects();
 
   // 前回の作業状態（下書き）を復元。無ければ旧バージョンの保存から移行
