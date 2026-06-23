@@ -182,6 +182,54 @@
     line-height: 1.5;
   }
 
+  /* ===== 繰り返し追加リスト（ダッシュボード / キーカラー） ===== */
+  .list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+  .list-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    background: #fafbfc;
+  }
+  .list-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .list-card-title { font-weight: 600; font-size: 14px; }
+  .list-card .field + .field,
+  .list-card .color-row + .field { margin-top: 10px; }
+  .list-del {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .list-del .icon { margin: 0; }
+  .list-del:hover { background: #fde2e1; color: #b91c1c; }
+  .list-add { margin: 2px 0 12px; }
+
+  /* キーカラー */
+  .color-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .color-row .color-label { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0; }
+  .color-row input[type="color"] {
+    width: 46px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .color-hex {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 64px;
+  }
+
   /* ===== ページャ ===== */
   .pager {
     display: flex;
@@ -256,6 +304,13 @@
     #doc .qa-item { margin: 8px 0; page-break-inside: avoid; }
     #doc .q-text { font-weight: 700; }
     #doc .a-text { margin: 2px 0 0 16px; white-space: pre-wrap; }
+    #doc h3 { font-size: 12pt; margin: 12px 0 4px; }
+    #doc .dash-name { border-bottom: 1px dotted #bbb; padding-bottom: 2px; }
+    #doc .swatch-row { display: flex; align-items: center; gap: 8px; margin: 3px 0 3px 16px; }
+    #doc .swatch {
+      width: 14px; height: 14px; border: 1px solid #999; border-radius: 3px; display: inline-block;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
   }
 
   @media (max-width: 640px) {
@@ -357,26 +412,42 @@ const SECTIONS = [
       { type: "qa", q: "データの置き場所（Googleドライブ / 共有フォルダ / FTP 等）と自社からのアクセス可否" },
       { type: "qa", q: "複数ソースの結合要否と結合キー（顧客ID / 店舗コード / 日付）、マスタの有無" },
       { type: "qa", q: "更新頻度・前処理の方法（Tableau Prep / Python / 手作業）・運用担当" },
-    ],
-  },
-  {
-    id: "metrics",
-    title: "分析・指標",
-    items: [
-      { type: "qa", q: "最重要のKPI・指標（売上 / 点数 / 客数 / 客単価 / 利益率 / 達成率 等）を優先順位つきで" },
-      { type: "qa", q: "分析軸（期間 / 店舗 / 商品カテゴリ / 顧客属性 / 担当者 等）" },
-      { type: "qa", q: "比較したい切り口（前年同月比 / 予実 / 目標対比 / ランキング）とドリルダウン階層" },
       { type: "qa", q: "既存の集計ロジック・指標定義書の有無（定義ズレ防止）" },
     ],
   },
   {
     id: "dashboard",
-    title: "ダッシュボード・デザイン",
+    title: "ダッシュボード内容",
+    note: "作成するダッシュボードを1枚ずつ追加してください。各画面の名前・目的・内容・指標を整理します。",
+    kind: "list",
+    list: {
+      prefix: "dash",
+      itemLabel: "ダッシュボード",
+      addLabel: "ダッシュボードを追加",
+      fields: [
+        { key: "name", label: "ダッシュボード名", kind: "text" },
+        { key: "purpose", label: "目的・利用シーン（誰が・何のために見るか）", kind: "textarea" },
+        { key: "content", label: "内容（表示する画面・グラフ・フィルター・インタラクション 等）", kind: "textarea" },
+        { key: "metrics", label: "指標・分析軸・切り口（KPI / 期間・店舗・商品 / 前年比・ランキング 等）", kind: "textarea" },
+      ],
+    },
+  },
+  {
+    id: "design",
+    title: "ダッシュボードデザイン",
+    kind: "design",
+    list: {
+      prefix: "color",
+      itemLabel: "キーカラー",
+      addLabel: "キーカラーを追加",
+      fields: [
+        { key: "value", label: "色", kind: "color" },
+        { key: "role", label: "用途・名称（例: メイン / アクセント / 良い=緑・悪い=赤 等）", kind: "text" },
+      ],
+    },
     items: [
-      { type: "qa", q: "想定するダッシュボード（画面）の数と、それぞれの目的・利用シーン" },
-      { type: "qa", q: "必要なフィルターと、インタラクション要件（ドリルダウン / ハイライト / 画面遷移）" },
+      { type: "qa", q: "その他のデザイン指定（ロゴ / フォント / 表記ルール 等）" },
       { type: "qa", q: "エクスポート要件（PDF / 画像 / データDL / 定期メール配信）" },
-      { type: "qa", q: "デザイン指定（ブランドカラー / ロゴ / フォント / 色のルール / 表記ルール）" },
     ],
   },
   {
@@ -544,7 +615,7 @@ function loadProject(id) {
   const proj = projects.find((p) => p.id === id);
   if (!proj) return;
   if (dirty && !confirm("未保存の変更があります。破棄して読み込みますか？")) return;
-  applyState(proj.data);
+  loadFormData(proj.data);
   currentId = id;
   dirty = false;
   persistDraft();
@@ -568,7 +639,7 @@ function deleteProject(id) {
 
 function newSheet() {
   if (dirty && !confirm("未保存の変更があります。破棄して新規作成しますか？")) return;
-  applyState({});
+  loadFormData({});
   currentId = null;
   dirty = false;
   persistDraft();
@@ -652,6 +723,7 @@ const ICONS = {
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
   clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
 };
 
 const PANEL_ICONS = {
@@ -660,8 +732,8 @@ const PANEL_ICONS = {
   purpose: "target",
   users: "users",
   data: "database",
-  metrics: "bar-chart",
   dashboard: "dashboard",
+  design: "palette",
   security: "shield",
   schedule: "calendar",
   memo: "clipboard",
@@ -701,6 +773,126 @@ function buildField(label, key, kind) {
   return wrap;
 }
 
+/* ============================================================
+   繰り返し追加リスト（ダッシュボード / キーカラー）
+   data-key は `${prefix}${index}_${fieldKey}` で生成。
+   ============================================================ */
+const DEFAULT_COLOR = "#2563eb";
+const listCounts = {}; // { dash: n, color: n }
+
+function sectionByListPrefix(prefix) {
+  return SECTIONS.find((s) => s.list && s.list.prefix === prefix);
+}
+
+function buildCard(list, idx) {
+  const card = el("div", { class: "list-card" });
+  const head = el("div", { class: "list-card-head" });
+  head.append(el("span", { class: "list-card-title" }, `${list.itemLabel} ${idx + 1}`));
+  const del = el("button", { class: "list-del", type: "button", title: "削除" });
+  del.append(makeIcon("trash"));
+  del.addEventListener("click", () => removeListItem(list.prefix, idx));
+  head.append(del);
+  card.append(head);
+
+  list.fields.forEach((f) => {
+    const key = `${list.prefix}${idx}_${f.key}`;
+    if (f.kind === "color") {
+      const row = el("div", { class: "color-row" });
+      row.append(el("label", { class: "color-label" }, f.label));
+      const input = el("input", { type: "color", value: DEFAULT_COLOR, dataset: { key } });
+      const hex = el("span", { class: "color-hex" }, DEFAULT_COLOR);
+      input.addEventListener("input", () => { hex.textContent = input.value; });
+      row.append(input, hex);
+      card.append(row);
+    } else {
+      card.append(buildField(f.label, key, f.kind));
+    }
+  });
+  return card;
+}
+
+function renderListCards(sec) {
+  const container = document.getElementById("list-" + sec.list.prefix);
+  if (!container) return;
+  container.replaceChildren();
+  const count = listCounts[sec.list.prefix] || 0;
+  for (let i = 0; i < count; i++) container.append(buildCard(sec.list, i));
+}
+
+function getListValues(prefix) {
+  const sec = sectionByListPrefix(prefix);
+  const v = getState();
+  const arr = [];
+  for (let i = 0; i < (listCounts[prefix] || 0); i++) {
+    const obj = {};
+    sec.list.fields.forEach((f) => { obj[f.key] = v[`${prefix}${i}_${f.key}`] || ""; });
+    arr.push(obj);
+  }
+  return arr;
+}
+
+function fillListValues(prefix, arr) {
+  const sec = sectionByListPrefix(prefix);
+  arr.forEach((obj, i) => {
+    sec.list.fields.forEach((f) => {
+      const node = document.querySelector(`[data-key="${prefix}${i}_${f.key}"]`);
+      if (node && obj[f.key]) node.value = obj[f.key];
+    });
+  });
+}
+
+function addListItem(prefix) {
+  const sec = sectionByListPrefix(prefix);
+  const idx = listCounts[prefix] || 0;
+  listCounts[prefix] = idx + 1;
+  document.getElementById("list-" + prefix).append(buildCard(sec.list, idx));
+  onEdit();
+}
+
+function removeListItem(prefix, idx) {
+  const arr = getListValues(prefix);
+  arr.splice(idx, 1);
+  listCounts[prefix] = arr.length;
+  const sec = sectionByListPrefix(prefix);
+  renderListCards(sec);
+  fillListValues(prefix, arr);
+  refreshColorHexes();
+  onEdit();
+}
+
+// カラー入力の値を読み取り、隣のhex表示へ反映
+function refreshColorHexes() {
+  document.querySelectorAll('.color-row input[type="color"]').forEach((input) => {
+    const hex = input.nextSibling;
+    if (hex && hex.classList && hex.classList.contains("color-hex")) hex.textContent = input.value;
+  });
+}
+
+// 保存データから各リストの件数を復元
+function deriveCount(data, prefix) {
+  const re = new RegExp("^" + prefix + "(\\d+)_");
+  let max = -1;
+  Object.keys(data || {}).forEach((k) => {
+    const m = k.match(re);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return max + 1;
+}
+
+// data をフォーム全体へ反映（動的リストの件数復元 → 値流し込み）
+function loadFormData(data) {
+  data = data || {};
+  SECTIONS.forEach((sec) => {
+    if (!sec.list) return;
+    let count = deriveCount(data, sec.list.prefix);
+    if (sec.list.prefix === "dash" && count === 0) count = 1; // 新規時はダッシュボード1枚から
+    listCounts[sec.list.prefix] = count;
+    renderListCards(sec);
+  });
+  applyState(data);
+  refreshColorHexes();
+}
+
 let TAB_ORDER = [];
 let activeIndex = 0;
 
@@ -730,15 +922,32 @@ function renderAll() {
     const p = el("section", { class: "panel block", dataset: { panel: sec.id } });
     p.append(panelHeading(PANEL_ICONS[sec.id] || "file-text", sec.title));
     if (sec.note) p.append(el("div", { class: "note" }, sec.note));
-    sec.items.forEach((it, ii) => {
-      const wrap = el("div", { class: "qa" });
-      wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
-      wrap.append(el("textarea", {
-        dataset: { key: qaKey(si, ii) },
-        placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
-      }));
-      p.append(wrap);
-    });
+
+    // 繰り返し追加リスト（ダッシュボード内容 / キーカラー）
+    if (sec.list) {
+      const container = el("div", { class: "list" });
+      container.id = "list-" + sec.list.prefix;
+      p.append(container);
+      const addBtn = el("button", { class: "btn-secondary list-add", type: "button" });
+      addBtn.append(makeIcon("new"));
+      addBtn.append(document.createTextNode(sec.list.addLabel));
+      addBtn.addEventListener("click", () => addListItem(sec.list.prefix));
+      p.append(addBtn);
+    }
+
+    // 通常の設問（design セクションはリストの下に続く）
+    if (sec.items) {
+      sec.items.forEach((it, ii) => {
+        const wrap = el("div", { class: "qa" });
+        wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
+        wrap.append(el("textarea", {
+          dataset: { key: qaKey(si, ii) },
+          placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
+        }));
+        p.append(wrap);
+      });
+    }
+
     list.push({ id: sec.id, title: sec.title, node: p });
   });
 
@@ -812,6 +1021,8 @@ function generateMarkdown() {
   }
 
   SECTIONS.forEach((sec, si) => {
+    if (sec.kind === "list") { md += dashListToMd(); return; }
+    if (sec.kind === "design") { md += designToMd(sec, si); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
     if (!filled.length) return;
     md += `## ${sec.title}\n\n`;
@@ -825,6 +1036,52 @@ function generateMarkdown() {
   });
 
   return md;
+}
+
+// ダッシュボード内容（繰り返しカード）→ Markdown
+function dashListToMd() {
+  const v = getState();
+  const oneline = (s) => (s || "").trim().replace(/\n/g, " ");
+  const n = listCounts.dash || 0;
+  let cards = "";
+  for (let i = 0; i < n; i++) {
+    const name = oneline(v[`dash${i}_name`]);
+    const purpose = oneline(v[`dash${i}_purpose`]);
+    const content = oneline(v[`dash${i}_content`]);
+    const metrics = oneline(v[`dash${i}_metrics`]);
+    if (!(name || purpose || content || metrics)) continue;
+    cards += `### ${name || "（名称未設定）"}\n`;
+    if (purpose) cards += `- **目的・利用シーン**: ${purpose}\n`;
+    if (content) cards += `- **内容**: ${content}\n`;
+    if (metrics) cards += `- **指標・分析軸・切り口**: ${metrics}\n`;
+    cards += "\n";
+  }
+  return cards ? "## ダッシュボード内容\n\n" + cards : "";
+}
+
+// ダッシュボードデザイン（キーカラー＋設問）→ Markdown
+function designToMd(sec, si) {
+  const v = getState();
+  const has = (k) => (v[k] || "").trim();
+  let body = "";
+
+  const n = listCounts.color || 0;
+  let colors = "";
+  for (let i = 0; i < n; i++) {
+    const value = has(`color${i}_value`);
+    const role = has(`color${i}_role`);
+    if (!value && !role) continue;
+    colors += `- ${role || "色"}: \`${value || ""}\`\n`;
+  }
+  if (colors) body += "### キーカラー\n\n" + colors + "\n";
+
+  sec.items.forEach((it, ii) => {
+    const ans = has(qaKey(si, ii));
+    if (!ans) return;
+    body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
+  });
+
+  return body ? "## ダッシュボードデザイン\n\n" + body + "\n" : "";
 }
 
 function fileBaseName() {
@@ -878,6 +1135,8 @@ function buildDocHtml() {
   }
 
   SECTIONS.forEach((sec, si) => {
+    if (sec.kind === "list") { h += dashListToHtml(); return; }
+    if (sec.kind === "design") { h += designToHtml(sec, si); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
     if (!filled.length) return;
     h += `<h2>${esc(sec.title)}</h2>`;
@@ -890,6 +1149,49 @@ function buildDocHtml() {
   });
 
   return h;
+}
+
+function dashListToHtml() {
+  const v = getState();
+  const has = (k) => (v[k] || "").trim();
+  const n = listCounts.dash || 0;
+  let cards = "";
+  for (let i = 0; i < n; i++) {
+    const name = has(`dash${i}_name`);
+    const purpose = has(`dash${i}_purpose`);
+    const content = has(`dash${i}_content`);
+    const metrics = has(`dash${i}_metrics`);
+    if (!(name || purpose || content || metrics)) continue;
+    cards += `<h3 class="dash-name">${esc(name || "（名称未設定）")}</h3>`;
+    if (purpose) cards += `<div class="qa-item"><div class="q-text">目的・利用シーン</div><div class="a-text">${esc(purpose)}</div></div>`;
+    if (content) cards += `<div class="qa-item"><div class="q-text">内容</div><div class="a-text">${esc(content)}</div></div>`;
+    if (metrics) cards += `<div class="qa-item"><div class="q-text">指標・分析軸・切り口</div><div class="a-text">${esc(metrics)}</div></div>`;
+  }
+  return cards ? `<h2>ダッシュボード内容</h2>${cards}` : "";
+}
+
+function designToHtml(sec, si) {
+  const v = getState();
+  const has = (k) => (v[k] || "").trim();
+  let body = "";
+
+  const n = listCounts.color || 0;
+  let swatches = "";
+  for (let i = 0; i < n; i++) {
+    const value = has(`color${i}_value`);
+    const role = has(`color${i}_role`);
+    if (!value && !role) continue;
+    swatches += `<div class="swatch-row"><span class="swatch" style="background:${esc(value || "#ffffff")}"></span><span>${esc(role || "色")}：${esc(value || "")}</span></div>`;
+  }
+  if (swatches) body += `<h3>キーカラー</h3>${swatches}`;
+
+  sec.items.forEach((it, ii) => {
+    const ans = has(qaKey(si, ii));
+    if (!ans) return;
+    body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
+  });
+
+  return body ? `<h2>ダッシュボードデザイン</h2>${body}` : "";
 }
 
 function exportPdf() {
@@ -916,8 +1218,8 @@ function init() {
       if (legacy) draft = { currentId: null, data: legacy };
     } catch (e) {}
   }
+  loadFormData(draft ? draft.data : {});
   if (draft) {
-    applyState(draft.data);
     currentId = draft.currentId && projects.some((p) => p.id === draft.currentId) ? draft.currentId : null;
   }
 
