@@ -100,11 +100,12 @@
     background: var(--panel);
     border-bottom: 1px solid var(--border);
     display: flex;
-    gap: 4px;
     padding: 8px 16px;
     overflow-x: auto;
     white-space: nowrap;
   }
+  /* 収まるときは中央寄せ・あふれたら先頭からスクロール */
+  .tabs-inner { display: flex; gap: 4px; margin: 0 auto; flex: 0 0 auto; }
   .tabs button {
     border: 1px solid transparent;
     background: transparent;
@@ -288,7 +289,7 @@
     </div>
     <button class="ghost" id="btn-new" data-icon="new" type="button">新規作成</button>
   </div>
-  <nav class="tabs" id="tabs"></nav>
+  <nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
 </div>
 
 <div class="app">
