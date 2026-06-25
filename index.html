@@ -288,13 +288,124 @@
   .menu-del .icon { margin: 0; }
   .menu-del:hover { background: #fde2e1; color: #b91c1c; }
 
+  /* ===== ページ全体・ヘッダー ===== */
+  .page { max-width: 1200px; margin: 0 auto; padding: 20px 22px 60px; }
+  .appbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .appbar .brand { gap: 10px; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+  .brand-text h1 { font-size: 18px; margin: 0; font-weight: 800; }
+  .appbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .app-desc { color: var(--muted); font-size: 13px; margin: 8px 0 16px; }
+
+  /* ===== 進捗カード（Step / 進捗 / バー / タブ） ===== */
+  .progress-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+  .progress-meta { display: flex; align-items: baseline; gap: 14px; }
+  .progress-step { font-weight: 700; font-size: 13px; }
+  .progress-pct { color: var(--muted); font-size: 13px; }
+  .bar { margin-top: 10px; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #60a5fa); border-radius: 999px; transition: width .2s ease; }
+  .progress-card .tabs { background: transparent; border: none; padding: 0; margin-top: 14px; }
+  .tabs button .tab-ok { display: none; margin: 0 0 0 4px; color: #16a34a; }
+  .tabs button.is-filled .tab-ok { display: inline-flex; }
+  .tabs button.active .tab-ok { color: #fff; }
+
+  /* モバイル用 入力/プレビュー 切替 */
+  .mobile-toggle { display: none; gap: 6px; margin-top: 12px; }
+  .mobile-toggle button { flex: 1; justify-content: center; }
+  .mobile-toggle button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ===== 2カラム レイアウト ===== */
+  .layout { display: grid; grid-template-columns: 1.3fr .9fr; gap: 18px; align-items: start; }
+  .pane-form, .pane-preview { min-width: 0; }
+  .pane-form .block { margin-bottom: 0; }
+  .preview-sticky { position: sticky; top: 16px; }
+
+  /* ===== プレビュー ===== */
+  .preview-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .preview-head h2 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .preview-head h2 .brand-icon { color: var(--accent); }
+  .preview-head h2 .brand-icon svg { width: 18px; height: 18px; }
+  .preview-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .preview-summary {
+    background: linear-gradient(135deg, #1e293b 55%, #334155 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .preview-summary .auto {
+    font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(96, 165, 250, .25); padding: 5px 9px; border-radius: 999px;
+  }
+  .auto-dot { width: 6px; height: 6px; border-radius: 50%; background: #60a5fa; }
+  .summary-name { font-size: 18px; font-weight: 800; margin-top: 8px; }
+  .summary-sub { font-size: 12px; color: #93c5fd; font-weight: 600; margin-top: 2px; }
+
+  .preview-box {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    padding: 14px;
+    max-height: 58vh;
+    overflow: auto;
+  }
+  .p-sec { margin-bottom: 12px; }
+  .p-sec-head .t { font-weight: 800; color: #1e293b; font-size: 13px; margin-bottom: 8px; }
+  .p-group { background: #f8fafc; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .p-group .gt { font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px; }
+  .p-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin: 6px 0; }
+  .p-row .k { min-width: 38%; color: #64748b; font-size: 12px; }
+  .p-row .v { text-align: right; font-weight: 700; font-size: 12px; color: #1e293b; white-space: pre-wrap; }
+  .p-row .v.empty { color: #94a3b8; font-weight: 600; }
+  .p-swatch { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; }
+  .p-swatch .sw { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
+
+  .preview-text-wrap {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    padding: 12px 14px;
+  }
+  .preview-text-wrap summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+  .preview-text-wrap pre {
+    margin: 10px 0 0;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 11px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.5;
+    max-height: 40vh;
+  }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-sticky { position: static; }
+    .mobile-toggle { display: flex; }
+    #page[data-view="form"] .pane-preview { display: none; }
+    #page[data-view="preview"] .pane-form { display: none; }
+  }
+
   /* ===== 印刷用ドキュメント（画面では非表示） ===== */
   #doc { display: none; }
 
   @media print {
     @page { margin: 16mm 14mm; }
     body { background: #fff; }
-    .topbar, .app { display: none !important; }
+    .page { display: none !important; }
     #doc { display: block; color: #000; font-size: 11pt; }
     #doc h1 { font-size: 18pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
     #doc h2 { font-size: 13pt; margin-top: 18px; border-bottom: 1px solid #999; padding-bottom: 3px; page-break-after: avoid; }
@@ -321,38 +432,80 @@
 </head>
 <body>
 
-<div class="topbar">
-  <div class="toolbar">
+<div class="page" id="page" data-view="form">
+
+  <!-- ヘッダー：タイトル / 保存・リセット・過去ファイル -->
+  <header class="appbar">
     <div class="brand">
       <span class="brand-icon" data-icon="title"></span>
-      <h1>ヒアリングシート</h1>
+      <div class="brand-text">
+        <span class="brand-sub">Hearing Sheet</span>
+        <h1>ヒアリングシート</h1>
+      </div>
     </div>
-    <div class="menu-wrap" id="project-menu-wrap">
-      <button id="btn-projects" class="ghost" data-icon="folder" type="button">保存済み案件</button>
-      <div class="menu" id="project-menu"></div>
-    </div>
-    <span class="status-badge is-saved" id="status"></span>
-    <div class="spacer"></div>
-    <div class="group">
+    <div class="appbar-actions">
+      <span class="status-badge is-saved" id="status"></span>
+      <div class="menu-wrap" id="project-menu-wrap">
+        <button id="btn-projects" class="ghost" data-icon="folder" type="button">過去の案件</button>
+        <div class="menu" id="project-menu"></div>
+      </div>
       <button class="primary" id="btn-save" data-icon="save" type="button">上書き保存</button>
       <button class="btn-secondary" id="btn-save-new" data-icon="file-plus" type="button">新規保存</button>
+      <button class="ghost" id="btn-new" data-icon="new" type="button">リセット</button>
     </div>
-    <div class="divider"></div>
-    <div class="group">
-      <button class="btn-soft" id="btn-md" data-icon="download" type="button" title="Markdownでダウンロード">MD</button>
-      <button class="btn-soft" id="btn-pdf" data-icon="printer" type="button" title="PDFで出力（印刷）">PDF</button>
-    </div>
-    <button class="ghost" id="btn-new" data-icon="new" type="button">新規作成</button>
-  </div>
-  <nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
-</div>
+  </header>
 
-<div class="app">
-  <div id="panels"></div>
-  <div class="pager">
-    <button id="prev" class="btn-soft" data-icon="chevron-left" type="button">前へ</button>
-    <span class="pager-label" id="pager-label"></span>
-    <button id="next" class="btn-soft" data-icon-after="chevron-right" type="button">次へ</button>
+  <!-- 説明文 -->
+  <p class="app-desc">Tableau導入をスムーズに進めるためのヒアリングシートです。入力内容は自動保存され、Markdown・PDFで出力できます。わかる範囲で大丈夫です。</p>
+
+  <!-- タブ・入力進捗 -->
+  <div class="progress-card">
+    <div class="progress-meta">
+      <span class="progress-step" id="step-label">Step 1 / 10</span>
+      <span class="progress-pct" id="pct-label">進捗 0%</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="mobile-toggle">
+      <button id="view-form" class="active" type="button">入力</button>
+      <button id="view-preview" type="button">プレビュー</button>
+    </div>
+    <nav class="tabs"><div class="tabs-inner" id="tabs"></div></nav>
+  </div>
+
+  <!-- 入力画面（左） / プレビュー（右） -->
+  <div class="layout">
+    <div class="pane-form">
+      <div id="panels"></div>
+      <div class="pager">
+        <button id="prev" class="btn-soft" data-icon="chevron-left" type="button">前へ</button>
+        <span class="pager-label" id="pager-label"></span>
+        <button id="next" class="btn-soft" data-icon-after="chevron-right" type="button">次へ</button>
+      </div>
+    </div>
+
+    <div class="pane-preview">
+      <div class="preview-sticky">
+        <div class="preview-card">
+          <div class="preview-head">
+            <h2><span class="brand-icon" data-icon="eye"></span>プレビュー</h2>
+            <div class="preview-actions">
+              <button class="btn-soft" id="btn-md" data-icon="download" type="button" title="Markdownでダウンロード">MD出力</button>
+              <button class="btn-soft" id="btn-pdf" data-icon="printer" type="button" title="PDFで出力（印刷）">PDF出力</button>
+            </div>
+          </div>
+          <div class="preview-summary">
+            <div class="auto"><span class="auto-dot"></span>Auto preview</div>
+            <div class="summary-name" id="summary-name">（案件名未入力）</div>
+            <div class="summary-sub" id="summary-sub">クライアント：—</div>
+          </div>
+          <div class="preview-box" id="preview-box"></div>
+        </div>
+        <details class="preview-text-wrap">
+          <summary>テキスト形式として表示</summary>
+          <pre id="preview-text"></pre>
+        </details>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -574,6 +727,8 @@ function onEdit() {
   refreshStatus();
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(persistDraft, 600);
+  schedulePreview();
+  renderProgress();
 }
 
 function defaultName() {
@@ -724,6 +879,8 @@ const ICONS = {
   calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
   clipboard: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
   palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
 };
 
 const PANEL_ICONS = {
@@ -891,6 +1048,8 @@ function loadFormData(data) {
   });
   applyState(data);
   refreshColorHexes();
+  updatePreview();
+  renderProgress();
 }
 
 let TAB_ORDER = [];
@@ -957,6 +1116,9 @@ function renderAll() {
     const btn = el("button", { dataset: { target: t.id } });
     btn.append(makeIcon(PANEL_ICONS[t.id] || "file-text"));
     btn.append(document.createTextNode(`${i + 1}. ${t.title}`));
+    const ok = makeIcon("check");
+    ok.classList.add("tab-ok");
+    btn.append(ok);
     btn.addEventListener("click", () => setActive(t.id));
     tabs.append(btn);
   });
@@ -978,6 +1140,7 @@ function setActive(id) {
     b.classList.toggle("active", b.dataset.target === id);
   });
   updatePager();
+  renderProgress();
   window.scrollTo({ top: 0 });
   const activeBtn = document.querySelector(`#tabs button[data-target="${id}"]`);
   if (activeBtn) activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
@@ -1200,6 +1363,119 @@ function exportPdf() {
 }
 
 /* ============================================================
+   ライブプレビュー（右ペイン）＋ 入力進捗
+   ============================================================ */
+// 全項目を「値 or —」で俯瞰するプレビューHTML（参考シート準拠）
+function buildPreviewHtml() {
+  const v = getState();
+  const oneline = (k) => (v[k] || "").trim().replace(/\n/g, " ");
+  const prow = (label, value) => {
+    const empty = !value;
+    return `<div class="p-row"><div class="k">${esc(label)}</div><div class="v${empty ? " empty" : ""}">${empty ? "—" : esc(value)}</div></div>`;
+  };
+  let h = "";
+
+  h += `<div class="p-sec"><div class="p-sec-head"><div class="t">案件情報</div></div><div class="p-group">`;
+  META.forEach((m) => (h += prow(m.label, oneline(m.key))));
+  h += `</div></div>`;
+
+  h += `<div class="p-sec"><div class="p-sec-head"><div class="t">企業概要</div></div><div class="p-group">`;
+  COMPANY.forEach((f) => (h += prow(f.label, oneline(f.key))));
+  h += `</div></div>`;
+
+  SECTIONS.forEach((sec, si) => {
+    if (sec.kind === "list") { h += previewDash(); return; }
+    if (sec.kind === "design") { h += previewDesign(sec, si); return; }
+    h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
+    sec.items.forEach((it, ii) => {
+      h += prow(it.type === "memo" ? it.label : it.q, oneline(qaKey(si, ii)));
+    });
+    h += `</div></div>`;
+  });
+  return h;
+}
+
+function previewDash() {
+  const v = getState();
+  const one = (k) => (v[k] || "").trim().replace(/\n/g, " ");
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">ダッシュボード内容</div></div>`;
+  const n = listCounts.dash || 0;
+  if (!n) h += `<div class="p-group"><div class="p-row"><div class="v empty">—</div></div></div>`;
+  for (let i = 0; i < n; i++) {
+    const name = (v[`dash${i}_name`] || "").trim();
+    h += `<div class="p-group"><div class="gt">${esc(name || `ダッシュボード ${i + 1}`)}</div>`;
+    [["目的・利用シーン", `dash${i}_purpose`], ["内容", `dash${i}_content`], ["指標・分析軸・切り口", `dash${i}_metrics`]].forEach(([lbl, key]) => {
+      const val = one(key);
+      h += `<div class="p-row"><div class="k">${lbl}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
+    });
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+
+function previewDesign(sec, si) {
+  const v = getState();
+  const one = (k) => (v[k] || "").trim().replace(/\n/g, " ");
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">ダッシュボードデザイン</div></div><div class="p-group">`;
+  const n = listCounts.color || 0;
+  let colors = "";
+  for (let i = 0; i < n; i++) {
+    const value = (v[`color${i}_value`] || "").trim();
+    const role = (v[`color${i}_role`] || "").trim();
+    if (!value && !role) continue;
+    colors += `<span class="p-swatch"><span class="sw" style="background:${esc(value || "#ffffff")}"></span>${esc(role || "色")} ${esc(value || "")}</span>`;
+  }
+  h += `<div class="p-row"><div class="k">キーカラー</div><div class="v${colors ? "" : " empty"}" style="text-align:right;">${colors || "—"}</div></div>`;
+  sec.items.forEach((it, ii) => {
+    const val = one(qaKey(si, ii));
+    h += `<div class="p-row"><div class="k">${esc(it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
+  });
+  return h + `</div></div>`;
+}
+
+let previewTimer = null;
+function updatePreview() {
+  const v = getState();
+  const name = (v.caseName || "").trim() || (v.clientName || "").trim();
+  document.getElementById("summary-name").textContent = name || "（案件名未入力）";
+  const sub = [(v.clientName || "").trim(), (v.industry || "").trim()].filter(Boolean).join(" / ");
+  document.getElementById("summary-sub").textContent = "クライアント：" + (sub || "—");
+  document.getElementById("preview-box").innerHTML = buildPreviewHtml();
+  document.getElementById("preview-text").textContent = generateMarkdown();
+}
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(updatePreview, 120);
+}
+
+// 入力進捗（タブ単位で1つでも入力があれば「入力済み」）
+function isTabFilled(id) {
+  const panel = document.querySelector(`[data-panel="${id}"]`);
+  if (!panel) return false;
+  return Array.from(panel.querySelectorAll("[data-key]")).some((n) => (n.value || "").trim() !== "");
+}
+function renderProgress() {
+  const total = TAB_ORDER.length || 1;
+  let filled = 0;
+  TAB_ORDER.forEach((t) => {
+    const done = isTabFilled(t.id);
+    if (done) filled++;
+    const btn = document.querySelector(`#tabs button[data-target="${t.id}"]`);
+    if (btn) btn.classList.toggle("is-filled", done);
+  });
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById("step-label").textContent = `Step ${activeIndex + 1} / ${total}`;
+  document.getElementById("pct-label").textContent = `進捗 ${pct}%`;
+  document.getElementById("bar").style.width = pct + "%";
+}
+
+function setView(view) {
+  document.getElementById("page").dataset.view = view;
+  document.getElementById("view-form").classList.toggle("active", view === "form");
+  document.getElementById("view-preview").classList.toggle("active", view === "preview");
+}
+
+/* ============================================================
    初期化
    ============================================================ */
 function init() {
@@ -1253,6 +1529,8 @@ function init() {
   document.getElementById("next").addEventListener("click", () => {
     if (activeIndex < TAB_ORDER.length - 1) setActive(TAB_ORDER[activeIndex + 1].id);
   });
+  document.getElementById("view-form").addEventListener("click", () => setView("form"));
+  document.getElementById("view-preview").addEventListener("click", () => setView("preview"));
 
   // メニュー外をクリックしたら閉じる
   document.addEventListener("click", (e) => {
