@@ -110,13 +110,14 @@
     border: 1px solid transparent;
     background: transparent;
     color: var(--muted);
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 6px;
     font-size: 13px;
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    white-space: nowrap;
   }
   .tabs button .icon { margin: 0; }
   .tabs button:hover { background: #f0f2f5; }
@@ -896,6 +897,20 @@ const PANEL_ICONS = {
   memo: "clipboard",
 };
 
+// タブ用の短縮ラベル（見出し・プレビューはフル名称のまま）
+const TAB_LABELS = {
+  case: "案件",
+  company: "企業",
+  purpose: "目的",
+  users: "利用者",
+  data: "データ",
+  dashboard: "内容",
+  design: "デザイン",
+  security: "権限",
+  schedule: "日程",
+  memo: "メモ",
+};
+
 function makeIcon(name) {
   const span = document.createElement("span");
   span.className = "icon";
@@ -1113,9 +1128,9 @@ function renderAll() {
   // DOMへ反映＋タブ生成
   list.forEach((t, i) => {
     panels.append(t.node);
-    const btn = el("button", { dataset: { target: t.id } });
+    const btn = el("button", { dataset: { target: t.id }, title: t.title });
     btn.append(makeIcon(PANEL_ICONS[t.id] || "file-text"));
-    btn.append(document.createTextNode(`${i + 1}. ${t.title}`));
+    btn.append(document.createTextNode(TAB_LABELS[t.id] || t.title));
     const ok = makeIcon("check");
     ok.classList.add("tab-ok");
     btn.append(ok);
