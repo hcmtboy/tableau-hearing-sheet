@@ -559,14 +559,22 @@ const SECTIONS = [
   {
     id: "data",
     title: "データ",
-    note: "複数CSVのマージかDB直結かで難易度が大きく変わるため重点確認。",
+    note: "使用するデータを1件ずつ追加してください（POS・会計・奉行・kintone 等）。複数CSVのマージかDB直結かで難易度が大きく変わります。",
+    kind: "list",
+    list: {
+      prefix: "src",
+      itemLabel: "データ",
+      addLabel: "データを追加",
+      fields: [
+        { key: "name", label: "データ名・発生元システム（POS / 基幹 / 会計 / 奉行 / kintone 等）", kind: "text" },
+        { key: "format", label: "提供形式・文字コード（CSV / Excel / DB / BigQuery / API、Shift-JIS / UTF-8）", kind: "textarea" },
+        { key: "location", label: "置き場所・アクセス可否（Googleドライブ / 共有フォルダ / FTP 等）", kind: "textarea" },
+        { key: "update", label: "更新頻度・前処理・運用担当（Tableau Prep / Python / 手作業）", kind: "textarea" },
+        { key: "join", label: "結合キー・マスタ・補足（顧客ID / 店舗コード / 日付、マスタの有無）", kind: "textarea" },
+      ],
+    },
     items: [
-      { type: "qa", q: "データの発生元システム（POS / 基幹 / 販売管理 / 会計 / 奉行 / kintone 等）" },
-      { type: "qa", q: "提供形式（CSV / Excel / DB / BigQuery / API）と文字コード（Shift-JIS / UTF-8）" },
-      { type: "qa", q: "データの置き場所（Googleドライブ / 共有フォルダ / FTP 等）と自社からのアクセス可否" },
-      { type: "qa", q: "複数ソースの結合要否と結合キー（顧客ID / 店舗コード / 日付）、マスタの有無" },
-      { type: "qa", q: "更新頻度・前処理の方法（Tableau Prep / Python / 手作業）・運用担当" },
-      { type: "qa", q: "既存の集計ロジック・指標定義書の有無（定義ズレ防止）" },
+      { type: "qa", q: "既存の集計ロジック・指標定義書の有無（複数データ共通・定義ズレ防止）" },
     ],
   },
   {
@@ -1057,7 +1065,7 @@ function loadFormData(data) {
   SECTIONS.forEach((sec) => {
     if (!sec.list) return;
     let count = deriveCount(data, sec.list.prefix);
-    if (sec.list.prefix === "dash" && count === 0) count = 1; // 新規時はダッシュボード1枚から
+    if (count === 0 && sec.list.prefix !== "color") count = 1; // カラー以外は最低1件表示
     listCounts[sec.list.prefix] = count;
     renderListCards(sec);
   });
@@ -1199,7 +1207,7 @@ function generateMarkdown() {
   }
 
   SECTIONS.forEach((sec, si) => {
-    if (sec.kind === "list") { md += dashListToMd(); return; }
+    if (sec.kind === "list") { md += listToMd(sec, si); return; }
     if (sec.kind === "design") { md += designToMd(sec, si); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
     if (!filled.length) return;
@@ -1217,24 +1225,38 @@ function generateMarkdown() {
 }
 
 // ダッシュボード内容（繰り返しカード）→ Markdown
-function dashListToMd() {
+// 出力用にラベル末尾の「（補足）」を落として簡潔化
+function shortLabel(s) {
+  return String(s).replace(/（[^）]*）\s*$/, "");
+}
+
+// 繰り返しリスト（ダッシュボード / データ 等）＋末尾設問 → Markdown
+function listToMd(sec, si) {
   const v = getState();
-  const oneline = (s) => (s || "").trim().replace(/\n/g, " ");
-  const n = listCounts.dash || 0;
-  let cards = "";
+  const one = (k) => (v[k] || "").trim().replace(/\n/g, " ");
+  const list = sec.list;
+  const n = listCounts[list.prefix] || 0;
+  const nameKey = list.fields[0].key;
+  let body = "";
   for (let i = 0; i < n; i++) {
-    const name = oneline(v[`dash${i}_name`]);
-    const purpose = oneline(v[`dash${i}_purpose`]);
-    const content = oneline(v[`dash${i}_content`]);
-    const metrics = oneline(v[`dash${i}_metrics`]);
-    if (!(name || purpose || content || metrics)) continue;
-    cards += `### ${name || "（名称未設定）"}\n`;
-    if (purpose) cards += `- **目的・利用シーン**: ${purpose}\n`;
-    if (content) cards += `- **内容**: ${content}\n`;
-    if (metrics) cards += `- **指標・分析軸・切り口**: ${metrics}\n`;
-    cards += "\n";
+    const filled = list.fields.some((f) => one(`${list.prefix}${i}_${f.key}`));
+    if (!filled) continue;
+    const title = one(`${list.prefix}${i}_${nameKey}`) || `${list.itemLabel} ${i + 1}`;
+    body += `### ${title}\n`;
+    list.fields.forEach((f, idx) => {
+      if (idx === 0) return;
+      const val = one(`${list.prefix}${i}_${f.key}`);
+      if (val) body += `- **${shortLabel(f.label)}**: ${val}\n`;
+    });
+    body += "\n";
   }
-  return cards ? "## ダッシュボード内容\n\n" + cards : "";
+  if (sec.items) {
+    sec.items.forEach((it, ii) => {
+      const ans = one(qaKey(si, ii));
+      if (ans) body += `- **${it.q}**\n  - ${ans}\n`;
+    });
+  }
+  return body.trim() ? `## ${sec.title}\n\n` + body.replace(/\n+$/, "\n") + "\n" : "";
 }
 
 // ダッシュボードデザイン（キーカラー＋設問）→ Markdown
@@ -1313,7 +1335,7 @@ function buildDocHtml() {
   }
 
   SECTIONS.forEach((sec, si) => {
-    if (sec.kind === "list") { h += dashListToHtml(); return; }
+    if (sec.kind === "list") { h += listToHtml(sec, si); return; }
     if (sec.kind === "design") { h += designToHtml(sec, si); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
     if (!filled.length) return;
@@ -1329,23 +1351,31 @@ function buildDocHtml() {
   return h;
 }
 
-function dashListToHtml() {
+function listToHtml(sec, si) {
   const v = getState();
   const has = (k) => (v[k] || "").trim();
-  const n = listCounts.dash || 0;
-  let cards = "";
+  const list = sec.list;
+  const n = listCounts[list.prefix] || 0;
+  const nameKey = list.fields[0].key;
+  let body = "";
   for (let i = 0; i < n; i++) {
-    const name = has(`dash${i}_name`);
-    const purpose = has(`dash${i}_purpose`);
-    const content = has(`dash${i}_content`);
-    const metrics = has(`dash${i}_metrics`);
-    if (!(name || purpose || content || metrics)) continue;
-    cards += `<h3 class="dash-name">${esc(name || "（名称未設定）")}</h3>`;
-    if (purpose) cards += `<div class="qa-item"><div class="q-text">目的・利用シーン</div><div class="a-text">${esc(purpose)}</div></div>`;
-    if (content) cards += `<div class="qa-item"><div class="q-text">内容</div><div class="a-text">${esc(content)}</div></div>`;
-    if (metrics) cards += `<div class="qa-item"><div class="q-text">指標・分析軸・切り口</div><div class="a-text">${esc(metrics)}</div></div>`;
+    const filled = list.fields.some((f) => has(`${list.prefix}${i}_${f.key}`));
+    if (!filled) continue;
+    const title = has(`${list.prefix}${i}_${nameKey}`) || `${list.itemLabel} ${i + 1}`;
+    body += `<h3 class="dash-name">${esc(title)}</h3>`;
+    list.fields.forEach((f, idx) => {
+      if (idx === 0) return;
+      const val = has(`${list.prefix}${i}_${f.key}`);
+      if (val) body += `<div class="qa-item"><div class="q-text">${esc(shortLabel(f.label))}</div><div class="a-text">${esc(val)}</div></div>`;
+    });
   }
-  return cards ? `<h2>ダッシュボード内容</h2>${cards}` : "";
+  if (sec.items) {
+    sec.items.forEach((it, ii) => {
+      const ans = has(qaKey(si, ii));
+      if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
+    });
+  }
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
 }
 
 function designToHtml(sec, si) {
@@ -1399,7 +1429,7 @@ function buildPreviewHtml() {
   h += `</div></div>`;
 
   SECTIONS.forEach((sec, si) => {
-    if (sec.kind === "list") { h += previewDash(); return; }
+    if (sec.kind === "list") { h += listToPreview(sec, si); return; }
     if (sec.kind === "design") { h += previewDesign(sec, si); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
@@ -1410,20 +1440,31 @@ function buildPreviewHtml() {
   return h;
 }
 
-function previewDash() {
+function listToPreview(sec, si) {
   const v = getState();
   const one = (k) => (v[k] || "").trim().replace(/\n/g, " ");
-  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">ダッシュボード内容</div></div>`;
-  const n = listCounts.dash || 0;
+  const list = sec.list;
+  const n = listCounts[list.prefix] || 0;
+  const nameKey = list.fields[0].key;
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div>`;
   if (!n) h += `<div class="p-group"><div class="p-row"><div class="v empty">—</div></div></div>`;
   for (let i = 0; i < n; i++) {
-    const name = (v[`dash${i}_name`] || "").trim();
-    h += `<div class="p-group"><div class="gt">${esc(name || `ダッシュボード ${i + 1}`)}</div>`;
-    [["目的・利用シーン", `dash${i}_purpose`], ["内容", `dash${i}_content`], ["指標・分析軸・切り口", `dash${i}_metrics`]].forEach(([lbl, key]) => {
-      const val = one(key);
-      h += `<div class="p-row"><div class="k">${lbl}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
+    const title = one(`${list.prefix}${i}_${nameKey}`) || `${list.itemLabel} ${i + 1}`;
+    h += `<div class="p-group"><div class="gt">${esc(title)}</div>`;
+    list.fields.forEach((f, idx) => {
+      if (idx === 0) return;
+      const val = one(`${list.prefix}${i}_${f.key}`);
+      h += `<div class="p-row"><div class="k">${esc(shortLabel(f.label))}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
     });
     h += `</div>`;
+  }
+  if (sec.items) {
+    let items = "";
+    sec.items.forEach((it, ii) => {
+      const val = one(qaKey(si, ii));
+      items += `<div class="p-row"><div class="k">${esc(it.type === "memo" ? it.label : it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
+    });
+    if (items) h += `<div class="p-group">${items}</div>`;
   }
   return h + `</div>`;
 }
