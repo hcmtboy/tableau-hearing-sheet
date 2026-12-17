@@ -300,6 +300,16 @@
   .appbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .app-desc { color: var(--muted); font-size: 13px; margin: 8px 0 16px; }
 
+  /* ===== 前回の下書き復元の案内 ===== */
+  .draft-notice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 0 0 16px; padding: 10px 14px;
+    background: #eff4ff; border: 1px solid #c7d7fe; border-radius: 10px;
+    font-size: 13px; color: #334155;
+  }
+  .draft-notice[hidden] { display: none; }
+  .draft-notice-text { flex: 1 1 220px; }
+
   /* ===== 進捗カード（Step / 進捗 / バー / タブ） ===== */
   .progress-card {
     background: var(--panel);
@@ -459,6 +469,13 @@
 
   <!-- 説明文 -->
   <p class="app-desc">Tableau導入をスムーズに進めるためのヒアリングシートです。入力内容は自動保存され、Markdown・PDFで出力できます。わかる範囲で大丈夫です。</p>
+
+  <!-- 前回の下書きがあるときだけ表示（起動時は常に空欄で開く） -->
+  <div class="draft-notice" id="draft-notice" role="status" hidden>
+    <span class="draft-notice-text">前回の入力途中の内容が残っています。続きから記入する場合は復元してください。</span>
+    <button class="btn-secondary" id="btn-restore-draft" type="button">前回の下書きを復元</button>
+    <button class="ghost" id="btn-dismiss-draft" type="button">閉じる</button>
+  </div>
 
   <!-- タブ・入力進捗 -->
   <div class="progress-card">
@@ -671,6 +688,7 @@ let currentId = null;       // 読み込み中の案件ID（新規未保存な�
 let projects = [];          // 保存済み案件の配列 [{id, name, data, updatedAt}]
 let autosaveTimer = null;
 let idCounter = 0;
+let pendingDraft = null;    // 起動時に見つかった前回の下書き（復元するまで保持）
 
 function loadProjects() {
   try {
@@ -691,9 +709,43 @@ function saveProjects() {
 }
 
 function persistDraft() {
+  // 復元待ちの下書きがある間は上書きしない
+  if (pendingDraft) return;
   try {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({ currentId, data: getState() }));
   } catch (e) {}
+}
+
+// 下書きに意味のある入力があるか（空欄フォームの値と比較）
+function hasDraftContent(data, blank) {
+  return Object.keys(data || {}).some((k) => {
+    const v = String(data[k] ?? "").trim();
+    return v !== "" && v !== String(blank[k] ?? "").trim();
+  });
+}
+
+function showDraftNotice() {
+  document.getElementById("draft-notice").hidden = false;
+}
+
+// 案内を閉じ、以後は通常どおり下書きを自動保存する
+function clearDraftNotice() {
+  pendingDraft = null;
+  document.getElementById("draft-notice").hidden = true;
+}
+
+function restoreDraft() {
+  if (!pendingDraft) return;
+  const draft = pendingDraft;
+  clearDraftNotice();
+  loadFormData(draft.data);
+  currentId = draft.currentId && projects.some((p) => p.id === draft.currentId) ? draft.currentId : null;
+  dirty = false;
+  persistDraft();
+  renderProjectMenu();
+  refreshStatus();
+  setActive(TAB_ORDER[0].id);
+  flashStatus("前回の下書きを復元しました");
 }
 
 function newId() {
@@ -733,6 +785,8 @@ function flashStatus(text, tone) {
 
 // 編集を検知したら未保存にし、安全網として下書きを自動保存
 function onEdit() {
+  // 空欄のまま書き始めたら、前回の下書きは新しい入力で置き換える
+  if (pendingDraft) clearDraftNotice();
   dirty = true;
   refreshStatus();
   clearTimeout(autosaveTimer);
@@ -780,6 +834,7 @@ function loadProject(id) {
   const proj = projects.find((p) => p.id === id);
   if (!proj) return;
   if (dirty && !confirm("未保存の変更があります。破棄して読み込みますか？")) return;
+  clearDraftNotice();
   loadFormData(proj.data);
   currentId = id;
   dirty = false;
@@ -804,6 +859,7 @@ function deleteProject(id) {
 
 function newSheet() {
   if (dirty && !confirm("未保存の変更があります。破棄して新規作成しますか？")) return;
+  clearDraftNotice();
   loadFormData({});
   currentId = null;
   dirty = false;
@@ -1540,7 +1596,8 @@ function init() {
   injectIcons();
   loadProjects();
 
-  // 前回の作業状態（下書き）を復元。無ければ旧バージョンの保存から移行
+  // 起動時は常に空欄で開く。前回の下書きがあれば「復元」ボタンで呼び出せるようにする
+  // （無ければ旧バージョンの保存から移行）
   let draft = null;
   try {
     draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
@@ -1551,9 +1608,11 @@ function init() {
       if (legacy) draft = { currentId: null, data: legacy };
     } catch (e) {}
   }
-  loadFormData(draft ? draft.data : {});
-  if (draft) {
-    currentId = draft.currentId && projects.some((p) => p.id === draft.currentId) ? draft.currentId : null;
+  loadFormData({});
+  currentId = null;
+  if (draft && hasDraftContent(draft.data, getState())) {
+    pendingDraft = draft;
+    showDraftNotice();
   }
 
   renderProjectMenu();
@@ -1580,6 +1639,8 @@ function init() {
   document.getElementById("btn-md").addEventListener("click", downloadMarkdown);
   document.getElementById("btn-pdf").addEventListener("click", exportPdf);
   document.getElementById("btn-new").addEventListener("click", newSheet);
+  document.getElementById("btn-restore-draft").addEventListener("click", restoreDraft);
+  document.getElementById("btn-dismiss-draft").addEventListener("click", clearDraftNotice);
   document.getElementById("prev").addEventListener("click", () => {
     if (activeIndex > 0) setActive(TAB_ORDER[activeIndex - 1].id);
   });
