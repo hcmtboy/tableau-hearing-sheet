@@ -212,6 +212,35 @@
   .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
   .w-field label { font-size: 13px; color: var(--text); }
   .w-field textarea { min-height: 72px; }
+  /* 画面タイプの見本 */
+  .layout-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  button.chip.layout-card {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    padding: 10px; border-radius: 10px; text-align: left; background: #fff; color: var(--text);
+    white-space: normal; line-height: 1.5;
+  }
+  button.chip.layout-card:hover { border-color: var(--accent); color: var(--text); }
+  button.chip.layout-card[aria-pressed="true"] { background: #eff6ff; border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .layout-thumb { display: block; background: #f8fafc; border-radius: 6px; padding: 6px; }
+  .layout-thumb svg { display: block; width: 100%; height: auto; }
+  .layout-body { display: flex; flex-direction: column; gap: 2px; }
+  .layout-name { font-size: 13px; font-weight: 700; }
+  .layout-desc { font-size: 11.5px; color: #475569; }
+  .layout-fit { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+  button.chip.layout-card[aria-pressed="true"] .layout-name::before { content: "選択中 "; color: var(--accent); font-size: 11px; }
+  svg.wire .a  { fill: #dbeafe; }
+  svg.wire .a2 { fill: #3b82f6; }
+  svg.wire .b  { fill: #fff; stroke: #cbd5e1; stroke-width: 1; }
+  svg.wire .t  { fill: #cbd5e1; }
+  svg.wire .d  { fill: #93c5fd; }
+  svg.wire .l  { fill: none; stroke: #2563eb; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  svg.wire .g  { stroke: #e2e8f0; stroke-width: 1; }
+  svg.wire .m  { fill: #e0f2fe; stroke: #7dd3fc; stroke-width: 1; }
+  svg.wire .w  { fill: #fef2f2; stroke: #fca5a5; stroke-width: 1; }
+  svg.wire .ok { fill: #22c55e; }
+  svg.wire .u  { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg.wire .ng { fill: #ef4444; }
+
   /* 重要な内容・目的は大きく目立たせる */
   .w-key label { font-size: 14px; padding-left: 8px; border-left: 3px solid var(--accent); }
   .field.full.w-key textarea { min-height: 128px; font-size: 14px; line-height: 1.7; border-color: #bfdbfe; background: #fff; }
@@ -388,6 +417,9 @@
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
     .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .card-grid { grid-template-columns: 1fr; }
+    .layout-picker { grid-template-columns: 1fr; gap: 8px; }
+    button.chip.layout-card { flex-direction: row; align-items: center; gap: 10px; padding: 8px; }
+    .layout-thumb { width: 92px; flex: none; padding: 4px; }
     .card-grid .field.full input[type="text"] { max-width: none; }
     .scope-row { grid-template-columns: 1fr; gap: 10px; }
     .scope-row input.scope-note { margin-left: 32px; width: calc(100% - 32px); }
@@ -643,6 +675,10 @@
     #doc .a-text { margin: 2px 0 0 16px; white-space: pre-wrap; }
     #doc h3 { font-size: 12pt; margin: 12px 0 4px; }
     #doc .dash-name { border-bottom: 1px dotted #bbb; padding-bottom: 2px; }
+    #doc .doc-layouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0 16px; }
+    #doc .doc-layout { display: flex; gap: 10px; align-items: flex-start; width: 48%; page-break-inside: avoid; font-size: 12px; }
+    #doc .doc-layout svg { width: 120px; flex: none; border: 1px solid #ddd; border-radius: 4px; padding: 4px; }
+    #doc .doc-layout span { color: #555; }
     #doc .swatch-row { display: flex; align-items: center; gap: 8px; margin: 3px 0 3px 16px; }
     #doc .swatch {
       width: 14px; height: 14px; border: 1px solid #999; border-radius: 3px; display: inline-block;
@@ -957,7 +993,7 @@ const SECTIONS = [
     id: "dashboard",
     no: 3, // 設問キー s3_* 用の固定番号（並び順を変えても変えない）
     title: "ダッシュボード内容",
-    note: "作成するダッシュボードを1枚ずつ追加し、内容・目的・利用ユーザー・利用タイミングを整理してください。わかる項目だけで構いません。",
+    note: "作成するダッシュボードを1枚ずつ追加してください。まず画面のタイプを見本から選ぶと、完成イメージを共有しやすくなります。続けて内容・目的・利用ユーザー・利用タイミングを、わかる範囲で記入してください。",
     kind: "list",
     list: {
       prefix: "dash",
@@ -965,6 +1001,7 @@ const SECTIONS = [
       addLabel: "ダッシュボードを追加",
       fields: [
         { key: "name", label: "ダッシュボード名", kind: "text", full: true, placeholder: "例: 店舗別売上ダッシュボード" },
+        { key: "layout", label: "画面のタイプ（イメージに近いものを選択・複数可）", kind: "layout" },
         // 内容・目的は重要なので全幅の大きな欄。キーは以前の metrics / purpose / content を引き継ぐ
         { key: "metrics", label: "ダッシュボード内容", kind: "textarea", key5w: true,
           placeholder: "例: 売上・客数・客単価・粗利率、予算達成率。店舗ごとの前年比と、日別の推移" },
@@ -1454,18 +1491,107 @@ function injectIcons() {
 }
 
 function buildField(label, key, kind, opts = {}) {
-  const wide = (kind === "textarea" && !opts.half) || kind === "chips" || opts.full === true;
+  const wide = (kind === "textarea" && !opts.half) || kind === "chips" || kind === "layout" || opts.full === true;
   const wrap = el("div", { class: "field" + (wide ? " full" : "") + (opts.half || opts.wfield ? " w-field" : "") + (opts.key5w ? " w-field w-key" : "") });
   wrap.append(el("label", {}, label));
   if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: opts.placeholder || "入力…" }));
   else if (kind === "select") wrap.append(buildSelect(key, opts.options, label));
   else if (kind === "chips") wrap.append(buildChoice({ key, options: opts.options, multi: opts.multi !== false }, label));
+  else if (kind === "layout") wrap.append(buildLayoutPicker(key, label));
   else {
     const attrs = { type: kind || "text", dataset: { key } };
     if (opts.placeholder) attrs.placeholder = opts.placeholder;
     wrap.append(el("input", attrs));
   }
   return wrap;
+}
+
+/* ============================================================
+   ダッシュボードの画面タイプ（見本のワイヤーフレームつき）
+   値は選んだタイプ名を「、」区切りで保存する（チップと同じ仕組み）
+   SVG は固定の文字列のみ（ユーザー入力は含めない）
+   ============================================================ */
+const LAYOUT_TYPES = [
+  {
+    name: "KPI型",
+    desc: "上段に主要な数字（KPIカード・達成率）、下段に推移グラフ。ひと目で全体の状況がわかる",
+    fit: "経営層・定例会議",
+    svg: '<rect x="4" y="4" width="34" height="18" rx="2" class="a"/><rect x="43" y="4" width="34" height="18" rx="2" class="a"/><rect x="82" y="4" width="34" height="18" rx="2" class="a"/><rect x="9" y="9" width="14" height="3" class="t"/><rect x="48" y="9" width="14" height="3" class="t"/><rect x="87" y="9" width="14" height="3" class="t"/><rect x="9" y="15" width="22" height="3" class="d"/><rect x="48" y="15" width="22" height="3" class="d"/><rect x="87" y="15" width="22" height="3" class="d"/><rect x="4" y="27" width="112" height="41" rx="2" class="b"/><polyline points="10,58 28,50 44,54 62,40 80,44 98,34 110,37" class="l"/>',
+  },
+  {
+    name: "探索・分析型",
+    desc: "左側の絞り込み（期間・地域・商品 等）と連動する複数のグラフ。ドリルダウンで原因を掘り下げる",
+    fit: "企画・アナリスト",
+    svg: '<rect x="4" y="4" width="26" height="64" rx="2" class="b"/><rect x="8" y="9" width="18" height="4" class="t"/><rect x="8" y="17" width="18" height="4" class="t"/><rect x="8" y="25" width="18" height="4" class="t"/><rect x="8" y="33" width="18" height="4" class="t"/><rect x="34" y="4" width="40" height="30" rx="2" class="b"/><rect x="77" y="4" width="39" height="30" rx="2" class="b"/><rect x="34" y="38" width="40" height="30" rx="2" class="b"/><rect x="77" y="38" width="39" height="30" rx="2" class="b"/><rect x="39" y="22" width="5" height="8" class="d"/><rect x="47" y="15" width="5" height="15" class="d"/><rect x="55" y="19" width="5" height="11" class="d"/><rect x="63" y="11" width="5" height="19" class="d"/><polyline points="81,27 90,20 99,24 112,12" class="l"/><circle cx="44" cy="58" r="2" class="d"/><circle cx="52" cy="50" r="2" class="d"/><circle cx="60" cy="55" r="2" class="d"/><circle cx="67" cy="46" r="2" class="d"/><rect x="81" y="43" width="31" height="3" class="t"/><rect x="81" y="50" width="31" height="3" class="t"/><rect x="81" y="57" width="31" height="3" class="t"/>',
+  },
+  {
+    name: "グラフメイン型",
+    desc: "推移や比較のグラフを大きく見せる。傾向や変化を直感的につかむ",
+    fit: "傾向の把握・報告",
+    svg: '<rect x="4" y="4" width="60" height="6" class="t"/><rect x="4" y="14" width="112" height="54" rx="2" class="b"/><rect x="14" y="44" width="10" height="18" class="d"/><rect x="30" y="34" width="10" height="28" class="d"/><rect x="46" y="38" width="10" height="24" class="d"/><rect x="62" y="26" width="10" height="36" class="d"/><rect x="78" y="30" width="10" height="32" class="d"/><rect x="94" y="20" width="10" height="42" class="d"/><polyline points="19,38 35,28 51,32 67,20 83,24 99,16" class="l"/>',
+  },
+  {
+    name: "帳票（表）メイン型",
+    desc: "明細やクロス集計の表が中心。数字を細かく確認し、Excel・CSVで出力して使う",
+    fit: "現場・経理・定型業務",
+    svg: '<rect x="4" y="4" width="112" height="64" rx="2" class="b"/><rect x="4" y="4" width="112" height="9" class="a"/><line x1="4" y1="22" x2="116" y2="22" class="g"/><line x1="4" y1="31" x2="116" y2="31" class="g"/><line x1="4" y1="40" x2="116" y2="40" class="g"/><line x1="4" y1="49" x2="116" y2="49" class="g"/><line x1="4" y1="58" x2="116" y2="58" class="g"/><line x1="34" y1="4" x2="34" y2="68" class="g"/><line x1="62" y1="4" x2="62" y2="68" class="g"/><line x1="89" y1="4" x2="89" y2="68" class="g"/><rect x="8" y="16" width="20" height="3" class="t"/><rect x="8" y="25" width="20" height="3" class="t"/><rect x="8" y="34" width="20" height="3" class="t"/><rect x="8" y="43" width="20" height="3" class="t"/><rect x="8" y="52" width="20" height="3" class="t"/><rect x="8" y="61" width="20" height="3" class="t"/>',
+  },
+  {
+    name: "進捗管理型",
+    desc: "目標に対する進み具合や、工程ごとの件数・離脱（ファネル）を並べる。遅れやボトルネックを見つける",
+    fit: "部門・チームの管理者",
+    svg: '<rect x="4" y="6" width="112" height="9" rx="2" class="d"/><rect x="16" y="19" width="88" height="9" rx="2" class="d"/><rect x="28" y="32" width="64" height="9" rx="2" class="d"/><rect x="40" y="45" width="40" height="9" rx="2" class="d"/><rect x="4" y="60" width="112" height="6" rx="3" class="b"/><rect x="4" y="60" width="74" height="6" rx="3" class="a2"/>',
+  },
+  {
+    name: "地図・分布型",
+    desc: "地図やヒートマップが主役。エリアや店舗ごとの差・偏りを直感的に比べる",
+    fit: "エリア・店舗展開",
+    svg: '<rect x="4" y="4" width="76" height="64" rx="2" class="b"/><path d="M20 20 L36 12 L52 18 L64 14 L70 30 L60 44 L66 58 L44 62 L30 54 L16 58 L12 40 Z" class="m"/><circle cx="34" cy="28" r="5" class="a2"/><circle cx="52" cy="40" r="3.5" class="a2"/><circle cx="28" cy="48" r="2.5" class="a2"/><rect x="85" y="4" width="31" height="64" rx="2" class="b"/><rect x="89" y="10" width="22" height="4" class="d"/><rect x="89" y="18" width="17" height="4" class="d"/><rect x="89" y="26" width="13" height="4" class="d"/><rect x="89" y="34" width="9" height="4" class="d"/><rect x="89" y="42" width="6" height="4" class="d"/>',
+  },
+  {
+    name: "モニタリング型",
+    desc: "多くの指標を1画面に高密度で並べ、異常値やアラートをすぐ見つける。日次〜リアルタイムの運用監視",
+    fit: "現場オペレーション",
+    svg: '<rect x="4" y="4" width="34" height="19" rx="2" class="b"/><rect x="43" y="4" width="34" height="19" rx="2" class="b"/><rect x="82" y="4" width="34" height="19" rx="2" class="w"/><rect x="4" y="27" width="34" height="19" rx="2" class="b"/><rect x="43" y="27" width="34" height="19" rx="2" class="w"/><rect x="82" y="27" width="34" height="19" rx="2" class="b"/><rect x="4" y="50" width="112" height="18" rx="2" class="b"/><circle cx="10" cy="10" r="2.5" class="ok"/><circle cx="49" cy="10" r="2.5" class="ok"/><circle cx="88" cy="10" r="2.5" class="ng"/><circle cx="10" cy="33" r="2.5" class="ok"/><circle cx="49" cy="33" r="2.5" class="ng"/><circle cx="88" cy="33" r="2.5" class="ok"/><polyline points="10,62 24,58 34,60 46,55 58,61 70,52 84,57 98,54 110,58" class="l"/>',
+  },
+  {
+    name: "未定・相談したい",
+    desc: "まだイメージが固まっていない。既存の資料や要望を見ながら一緒に決めたい",
+    fit: "迷ったとき",
+    svg: '<rect x="4" y="4" width="112" height="64" rx="4" class="u"/><rect x="40" y="22" width="40" height="28" rx="4" class="b"/><rect x="48" y="30" width="24" height="3" class="t"/><rect x="48" y="37" width="16" height="3" class="t"/>',
+  },
+];
+const LAYOUT_SVG_BOX = 'viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg" class="wire" aria-hidden="true"';
+function layoutType(name) { return LAYOUT_TYPES.find((t) => t.name === name); }
+function layoutSvg(t, size) {
+  const wh = size ? ` width="${size}" height="${Math.round(size * 0.6)}"` : "";
+  return `<svg ${LAYOUT_SVG_BOX}${wh}>${t.svg}</svg>`;
+}
+
+function buildLayoutPicker(key, ariaLabel) {
+  const wrap = el("div", { class: "choice layout-picker", role: "group", "aria-label": ariaLabel || "" });
+  wrap.dataset.multi = "1";
+  wrap.append(el("input", { type: "hidden", dataset: { key } }));
+  LAYOUT_TYPES.forEach((t) => {
+    const card = el("button", { type: "button", class: "chip layout-card", "aria-pressed": "false" });
+    card.dataset.value = t.name;
+    const thumb = el("span", { class: "layout-thumb" });
+    thumb.innerHTML = layoutSvg(t); // 固定の SVG 文字列
+    card.append(thumb);
+    const body = el("span", { class: "layout-body" });
+    body.append(el("span", { class: "layout-name" }, t.name));
+    body.append(el("span", { class: "layout-desc" }, t.desc));
+    body.append(el("span", { class: "layout-fit" }, `向いている: ${t.fit}`));
+    card.append(body);
+    card.addEventListener("click", () => toggleChoice(wrap, t.name));
+    wrap.append(card);
+  });
+  return wrap;
+}
+
+// 出力用：選んだタイプ名に説明を添える
+function layoutText(val) {
+  return splitChoice(val).map((n) => { const t = layoutType(n); return t ? `${n}（${t.desc}）` : n; }).join("\n");
 }
 
 /* ============================================================
@@ -2410,6 +2536,11 @@ function listToMd(sec, si) {
     body += `### ${title}\n`;
     list.fields.forEach((f, idx) => {
       if (idx === 0) return;
+      if (f.kind === "layout") {
+        const raw = (v[`${list.prefix}${i}_${f.key}`] || "").trim();
+        if (raw) body += `- **${shortLabel(f.label)}**\n` + layoutText(raw).split("\n").map((l) => `  - ${l}\n`).join("");
+        return;
+      }
       const val = one(`${list.prefix}${i}_${f.key}`);
       if (val) body += `- **${shortLabel(f.label)}**: ${val}\n`;
     });
@@ -2602,6 +2733,17 @@ function listToHtml(sec, si) {
     body += `<h3 class="dash-name">${esc(title)}</h3>`;
     list.fields.forEach((f, idx) => {
       if (idx === 0) return;
+      if (f.kind === "layout") {
+        const names = splitChoice(v[`${list.prefix}${i}_${f.key}`]);
+        if (!names.length) return;
+        body += `<div class="qa-item"><div class="q-text">${esc(shortLabel(f.label))}</div><div class="doc-layouts">`;
+        names.forEach((n) => {
+          const t = layoutType(n);
+          body += `<div class="doc-layout">${t ? layoutSvg(t, 120) : ""}<div><b>${esc(n)}</b>${t ? `<br><span>${esc(t.desc)}</span>` : ""}</div></div>`;
+        });
+        body += `</div></div>`;
+        return;
+      }
       const val = has(`${list.prefix}${i}_${f.key}`);
       if (val) body += `<div class="qa-item"><div class="q-text">${esc(shortLabel(f.label))}</div><div class="a-text">${esc(val)}</div></div>`;
     });
@@ -2757,7 +2899,7 @@ function listToPreview(sec, si) {
     h += `<div class="p-group"><div class="gt">${esc(title)}</div>`;
     list.fields.forEach((f, idx) => {
       if (idx === 0) return;
-      const val = one(`${list.prefix}${i}_${f.key}`);
+      const val = f.kind === "layout" ? splitChoice(v[`${list.prefix}${i}_${f.key}`]).join("、") : one(`${list.prefix}${i}_${f.key}`);
       h += `<div class="p-row"><div class="k">${esc(shortLabel(f.label))}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
     });
     h += `</div>`;
