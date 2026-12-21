@@ -911,10 +911,12 @@ const SECTIONS = [
       { type: "choice", q: "会議体・連絡手段・課題管理",
         choices: [
           { key: "meetingFreq", label: "定例の頻度", options: ["毎週", "隔週", "月1回", "必要なときのみ"] },
+          { key: "meetingDay", label: "定例の曜日", multi: true, options: ["月", "火", "水", "木", "金", "未定"] },
+          { key: "meetingTime", label: "定例の時間帯", options: ["午前（9〜12時）", "お昼（12〜13時）", "午後（13〜15時）", "夕方（15〜18時）", "未定"] },
           { key: "contactTools", label: "連絡手段", multi: true, options: ["Teams", "Slack", "Chatwork", "メール", "電話・Web会議"] },
           { key: "issueTools", label: "課題管理ツール", multi: true, options: ["Excel", "Googleスプレッドシート", "Backlog", "Redmine", "Jira", "Notion", "Asana", "Trello", "未定"] },
         ],
-        note: "補足（参加者・課題表の置き場所 等）" },
+        note: "補足（第2火曜 10時 などの詳しい日時・参加者・課題表の置き場所 等）" },
     ],
   },
   {
