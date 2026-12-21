@@ -246,7 +246,8 @@
     border-top: 1px dashed var(--border);
   }
   .check-group-title + .check-row { border-top: none; }
-  .check-label { grid-area: label; font-size: 14px; line-height: 1.6; }
+  .check-label { grid-area: label; font-size: 14px; font-weight: 600; line-height: 1.5; }
+  .check-label small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
   .check-row select { grid-area: status; cursor: pointer; }
   .check-row .check-note { grid-area: note; background: #fafbfc; font-size: 13px; }
   .check-row select[data-status="依頼中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
@@ -786,14 +787,14 @@ const SECTIONS = [
         title: "要件・デザイン",
         items: [
           { key: "req_current", label: "現在使っているレポート・資料のサンプル" },
-          { key: "req_kpi",     label: "KPI・目標値（予算・計画値）のデータ" },
+          { key: "req_kpi",     label: "KPI・目標値のデータ（予算・計画値）" },
           { key: "req_design",  label: "ロゴ・カラー・フォントなどのデザイン素材" },
         ],
       },
       {
         title: "契約・進め方",
         items: [
-          { key: "rule_nda",    label: "秘密保持契約（NDA）・個人情報の取り扱いルール" },
+          { key: "rule_nda",    label: "秘密保持契約・個人情報の取り扱いルール（NDA・社内規程 等）" },
           { key: "rule_review", label: "レビュー・承認の進め方（確認者・回数・期限）" },
         ],
       },
@@ -1361,6 +1362,12 @@ const CHECK_UNSET = "未確認";
 function checkKey(item, field) { return `chk_${item}_${field}`; }
 function checkItems(sec) { return sec.groups.flatMap((g) => g.items); }
 
+// 「タイトル（補足）」をタイトルと補足に分ける（補足は小さく下に表示）
+function splitLabel(label) {
+  const m = String(label).match(/^(.*?)（(.*)）$/);
+  return m ? [m[1], m[2]] : [label, ""];
+}
+
 function buildChecklist(sec) {
   const wrap = el("div", { class: "check-block" });
   const summary = el("div", { class: "check-summary" });
@@ -1377,7 +1384,10 @@ function buildChecklist(sec) {
     wrap.append(title);
     g.items.forEach((it) => {
       const row = el("div", { class: "check-row" });
-      row.append(el("div", { class: "check-label" }, it.label));
+      const [title, sub] = splitLabel(it.label);
+      const label = el("div", { class: "check-label" }, title);
+      if (sub) label.append(el("small", {}, sub));
+      row.append(label);
       const select = el("select", { dataset: { key: checkKey(it.key, "status") }, "aria-label": `${it.label}の状況` });
       select.append(el("option", { value: "" }, CHECK_UNSET));
       CHECK_STATUSES.forEach((st) => select.append(el("option", { value: st }, st)));
