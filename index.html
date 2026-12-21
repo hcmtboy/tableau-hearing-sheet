@@ -908,12 +908,13 @@ const SECTIONS = [
       { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
     ],
     items: [
-      { type: "choice", q: "会議体・連絡手段",
+      { type: "choice", q: "会議体・連絡手段・課題管理",
         choices: [
           { key: "meetingFreq", label: "定例の頻度", options: ["毎週", "隔週", "月1回", "必要なときのみ"] },
           { key: "contactTools", label: "連絡手段", multi: true, options: ["Teams", "Slack", "Chatwork", "メール", "電話・Web会議"] },
+          { key: "issueTools", label: "課題管理ツール", multi: true, options: ["Excel", "Googleスプレッドシート", "Backlog", "Redmine", "Jira", "Notion", "Asana", "Trello", "未定"] },
         ],
-        note: "補足（参加者 等）" },
+        note: "補足（参加者・課題表の置き場所 等）" },
     ],
   },
   {
