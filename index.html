@@ -244,6 +244,38 @@
   #list-mx { display: block; margin: 0; }
   #list-mx + .list-add { margin: 12px 0 20px; }
 
+  /* ===== スコープ（作業 × 担当） ===== */
+  .scope-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
+  .scope-chip {
+    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: #f1f5f9; color: #475569;
+  }
+  .scope-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 116px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .check-group-title + .scope-row { border-top: none; }
+  .scope-row select, .scope-row input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+  .scope-row select { cursor: pointer; }
+  .scope-row input { font-size: 13px; }
+  .scope-row select[data-owner="自社"], .scope-chip[data-owner="自社"] { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+  .scope-row select[data-owner="先方"], .scope-chip[data-owner="先方"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .scope-row select[data-owner="共同"], .scope-chip[data-owner="共同"] { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
+  .scope-row select[data-owner="対象外"], .scope-chip[data-owner="対象外"] { background: #f1f5f9; color: #64748b; }
+  .scope-block { margin-bottom: 20px; }
+
   /* ===== 必要情報チェック ===== */
   .check-summary {
     background: #f8fafc;
@@ -303,6 +335,8 @@
     .team-list > .team-row:nth-child(2) { border-top: none; }
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
     .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .scope-row { grid-template-columns: 1fr 1.6fr; gap: 10px 12px; }
+    .scope-row .sched-label { grid-column: 1 / -1; }
     .sched-head-row { display: none; }
     .sched-label { grid-column: 1 / -1; }
     .sched-custom > input:first-child { grid-column: 1 / -1; }
@@ -696,26 +730,6 @@ const BUDGET = {
   ],
 };
 
-// 構築体制（案件情報タブ内に表示。設問キーは従来どおり s8_*）
-const TEAM = {
-  no: 8,
-  title: "構築体制",
-  note: "役割ごとに先方・自社の担当者（氏名・部署）を記入してください。未定の役割は空欄で構いません。兼任の場合は同じ方を記入してください。",
-  roles: [
-    { key: "owner",    label: "プロジェクト責任者", desc: "全体の進行・最終判断" },
-    { key: "approver", label: "承認者",             desc: "要件・成果物の承認" },
-    { key: "business", label: "業務担当",           desc: "要件の確認・指標の定義" },
-    { key: "data",     label: "データ担当",         desc: "データ抽出・システム接続" },
-    { key: "admin",    label: "Tableau管理者",      desc: "サイト・ユーザー・権限の管理" },
-    { key: "dev",      label: "ダッシュボード開発", desc: "設計・構築" },
-    { key: "tester",   label: "テスト・受入担当",   desc: "数値の検証・受入確認" },
-    { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
-  ],
-  items: [
-    { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
-  ],
-};
-
 const SECTIONS = [
   {
     id: "purpose",
@@ -735,6 +749,76 @@ const SECTIONS = [
       { type: "qa", q: "誰が見るか（役割・人数。利用者ごとの関心の違いも）" },
       { type: "qa", q: "閲覧環境（Tableau Cloud / Server / 未定）と閲覧デバイス（PC / タブレット / 大画面）" },
       { type: "qa", q: "ライセンス状況（Creator / Explorer / Viewer の数、未契約か）" },
+    ],
+  },
+  {
+    id: "team",
+    no: 8, // 設問キー s8_* 用の固定番号
+    kind: "team",
+    title: "構築体制",
+    note: "役割ごとに先方・自社の担当者（氏名・部署）を記入してください。未定の役割は空欄で構いません。兼任の場合は同じ方を記入してください。",
+    roles: [
+      { key: "owner",    label: "プロジェクト責任者", desc: "全体の進行・最終判断" },
+      { key: "approver", label: "承認者",             desc: "要件・成果物の承認" },
+      { key: "business", label: "業務担当",           desc: "要件の確認・指標の定義" },
+      { key: "data",     label: "データ担当",         desc: "データ抽出・システム接続" },
+      { key: "admin",    label: "Tableau管理者",      desc: "サイト・ユーザー・権限の管理" },
+      { key: "dev",      label: "ダッシュボード開発", desc: "設計・構築" },
+      { key: "tester",   label: "テスト・受入担当",   desc: "数値の検証・受入確認" },
+      { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
+    ],
+    items: [
+      { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
+    ],
+  },
+  {
+    id: "scope",
+    no: 11, // 設問キー s11_* 用の固定番号
+    title: "スコープ",
+    kind: "scope",
+    note: "作業ごとに、どちらが対応するかを選んでください。どこまで対応するか（範囲・条件・担当者）は補足に記入します。決まっていないものは「未定」のままで構いません。",
+    groups: [
+      {
+        title: "要件",
+        items: [
+          { key: "requirements", label: "要件定義・ヒアリング", desc: "目的・指標・画面の取りまとめ" },
+        ],
+      },
+      {
+        title: "データ",
+        items: [
+          { key: "extract", label: "データの抽出・提供",   desc: "元システムからの出力・受け渡し" },
+          { key: "prep",    label: "データの加工・前処理", desc: "結合・クレンジング（Tableau Prep 等）" },
+          { key: "refresh", label: "データ更新の仕組み",   desc: "抽出スケジュール・自動更新の設定" },
+        ],
+      },
+      {
+        title: "ダッシュボード",
+        items: [
+          { key: "design", label: "画面設計・デザイン",   desc: "構成・レイアウト・配色の決定" },
+          { key: "build",  label: "ダッシュボードの構築", desc: "計算フィールド・グラフ・フィルター" },
+          { key: "test",   label: "テスト・数値検証",     desc: "既存帳票との突き合わせ" },
+        ],
+      },
+      {
+        title: "環境・権限",
+        items: [
+          { key: "env",        label: "Tableau環境の構築・設定", desc: "サイト・プロジェクト・ユーザー登録" },
+          { key: "permission", label: "閲覧権限の設定",          desc: "閲覧範囲・行レベルセキュリティ" },
+        ],
+      },
+      {
+        title: "公開・運用",
+        items: [
+          { key: "release",     label: "公開・利用者への展開", desc: "案内・アクセス方法の周知" },
+          { key: "training",    label: "マニュアル・説明会",   desc: "利用者向けの資料・操作説明" },
+          { key: "maintenance", label: "公開後の保守・改修",   desc: "不具合対応・軽微な修正" },
+          { key: "support",     label: "問い合わせ対応",       desc: "利用者からの質問窓口" },
+        ],
+      },
+    ],
+    items: [
+      { type: "qa", q: "スコープの補足（対象外とする作業・前提条件・追加費用になる範囲 等）" },
     ],
   },
   {
@@ -795,17 +879,6 @@ const SECTIONS = [
     items: [
       { type: "qa", q: "その他のデザイン指定（ロゴ / フォント / 表記ルール 等）" },
       { type: "qa", q: "エクスポート要件（PDF / 画像 / データDL / 定期メール配信）" },
-    ],
-  },
-  {
-    id: "security",
-    no: 5, // 設問キー s5_* 用の固定番号（並び順を変えても変えない）
-    title: "権限・運用",
-    items: [
-      { type: "qa", q: "利用者ごとに見られるデータ範囲を制限するか（行レベルセキュリティ RLS の要否）" },
-      { type: "qa", q: "個人情報・機密データの有無と、社外共有（取引先閲覧 等）の有無・制約" },
-      { type: "qa", q: "公開後の保守担当（自社継続 / クライアント内製化）とマニュアルの要否" },
-      { type: "qa", q: "本番(Prod)環境への反映ルール（誰が・いつ・どう承認して公開するか）" },
     ],
   },
   {
@@ -1030,6 +1103,7 @@ function onEdit() {
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(persistDraft, 600);
   refreshChecklist();
+  refreshScope();
   schedulePreview();
   renderProgress();
 }
@@ -1187,6 +1261,7 @@ const ICONS = {
   eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
   wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
@@ -1200,8 +1275,9 @@ const PANEL_ICONS = {
   data: "database",
   dashboard: "dashboard",
   design: "palette",
-  security: "shield",
   schedule: "calendar",
+  team: "network",
+  scope: "layers",
   checklist: "list-checks",
   memo: "clipboard",
 };
@@ -1215,8 +1291,9 @@ const TAB_LABELS = {
   data: "データ",
   dashboard: "内容",
   design: "デザイン",
-  security: "権限",
   schedule: "日程",
+  team: "体制",
+  scope: "スコープ",
   checklist: "必要情報",
   memo: "メモ",
 };
@@ -1380,6 +1457,7 @@ function loadFormData(data) {
   applyState(data);
   refreshColorHexes();
   refreshChecklist();
+  refreshScope();
   updatePreview();
   renderProgress();
 }
@@ -1424,11 +1502,7 @@ function buildBudgetBlock(sec) {
   return wrap;
 }
 
-function buildTeamBlock(sec) {
-  const wrap = el("div", { class: "team-block" });
-  wrap.append(subHeading("network", sec.title));
-  wrap.append(el("div", { class: "note" }, sec.note));
-
+function buildTeamList(sec) {
   const table = el("div", { class: "team-list" });
   const head = el("div", { class: "team-row team-head-row" });
   head.append(el("div", { class: "team-head" }, "役割"));
@@ -1450,9 +1524,7 @@ function buildTeamBlock(sec) {
     });
     table.append(row);
   });
-  wrap.append(table);
-  wrap.append(buildQaItems(sec));
-  return wrap;
+  return table;
 }
 
 /* ============================================================
@@ -1712,6 +1784,128 @@ function previewSchedule(sec) {
   return h + previewItems(sec, v) + `</div></div>`;
 }
 
+/* ============================================================
+   スコープ（作業ごとの担当）
+   data-key は scope_${item}_owner / scope_${item}_note
+   ============================================================ */
+const SCOPE_OWNERS = ["自社", "先方", "共同", "対象外"]; // 未選択（空）は「未定」
+const SCOPE_UNSET = "未定";
+function scopeKey(item, field) { return `scope_${item}_${field}`; }
+function scopeItems(sec) { return sec.groups.flatMap((g) => g.items); }
+
+function buildScope(sec) {
+  const wrap = el("div", { class: "scope-block" });
+  wrap.append(el("div", { class: "scope-summary", id: "scope-summary" }));
+  sec.groups.forEach((g) => {
+    wrap.append(el("div", { class: "check-group-title" }, g.title));
+    g.items.forEach((it) => {
+      const row = el("div", { class: "scope-row" });
+      const label = el("div", { class: "sched-label" }, it.label);
+      label.append(el("small", {}, it.desc));
+      row.append(label);
+      const select = el("select", { dataset: { key: scopeKey(it.key, "owner") }, "aria-label": `${it.label}の担当` });
+      select.append(el("option", { value: "" }, SCOPE_UNSET));
+      SCOPE_OWNERS.forEach((o) => select.append(el("option", { value: o }, o)));
+      row.append(select);
+      row.append(el("input", {
+        type: "text",
+        dataset: { key: scopeKey(it.key, "note") },
+        placeholder: "どこまで・誰が（範囲・条件・担当者）",
+        "aria-label": `${it.label}の補足`,
+      }));
+      wrap.append(row);
+    });
+  });
+  return wrap;
+}
+
+// 担当ごとの件数
+function scopeCounts(sec, v) {
+  const counts = { [SCOPE_UNSET]: 0 };
+  SCOPE_OWNERS.forEach((o) => (counts[o] = 0));
+  scopeItems(sec).forEach((it) => {
+    const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
+    counts[o] = (counts[o] || 0) + 1;
+  });
+  return counts;
+}
+
+function scopeSummaryText(sec, v) {
+  const c = scopeCounts(sec, v);
+  return [...SCOPE_OWNERS, SCOPE_UNSET].map((o) => `${o} ${c[o]}`).join("・");
+}
+
+function scopeTouched(sec, v) {
+  return scopeItems(sec).some((it) => ["owner", "note"].some((f) => (v[scopeKey(it.key, f)] || "").trim()));
+}
+
+// セレクトの色分けと件数表示を更新
+function refreshScope() {
+  document.querySelectorAll(".scope-row select").forEach((sel) => { sel.dataset.owner = sel.value; });
+  const sec = SECTIONS.find((x) => x.kind === "scope");
+  const box = document.getElementById("scope-summary");
+  if (!sec || !box) return;
+  box.replaceChildren();
+  const c = scopeCounts(sec, getState());
+  [...SCOPE_OWNERS, SCOPE_UNSET].forEach((o) => {
+    const chip = el("span", { class: "scope-chip", dataset: { owner: o } }, `${o} ${c[o]}`);
+    box.append(chip);
+  });
+}
+
+function scopeToMd(sec) {
+  const v = getState();
+  let body = "";
+  if (scopeTouched(sec, v)) {
+    body += `${scopeSummaryText(sec, v)}\n\n`;
+    sec.groups.forEach((g) => {
+      body += `### ${g.title}\n\n| 作業 | 担当 | どこまで・誰が |\n| --- | --- | --- |\n`;
+      g.items.forEach((it) => {
+        const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
+        body += `| ${it.label} | ${o} | ${mdCell(v[scopeKey(it.key, "note")] || "")} |\n`;
+      });
+      body += "\n";
+    });
+  }
+  body += itemsToMd(sec, v);
+  return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
+}
+
+function scopeToHtml(sec) {
+  const v = getState();
+  let body = "";
+  if (scopeTouched(sec, v)) {
+    body += `<p>${esc(scopeSummaryText(sec, v))}</p>`;
+    sec.groups.forEach((g) => {
+      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>作業</th><th>担当</th><th>どこまで・誰が</th></tr>`;
+      g.items.forEach((it) => {
+        const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
+        body += `<tr><td>${esc(it.label)}</td><td>${esc(o)}</td><td>${esc((v[scopeKey(it.key, "note")] || "").trim())}</td></tr>`;
+      });
+      body += "</table>";
+    });
+  }
+  body += itemsToHtml(sec, v);
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
+}
+
+function previewScope(sec) {
+  const v = getState();
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div>`;
+  sec.groups.forEach((g) => {
+    h += `<div class="p-group"><div class="gt">${esc(g.title)}</div>`;
+    g.items.forEach((it) => {
+      const o = (v[scopeKey(it.key, "owner")] || "").trim();
+      const note = (v[scopeKey(it.key, "note")] || "").trim();
+      h += previewRow(it.label, [o, note].filter(Boolean).join("："));
+    });
+    h += `</div>`;
+  });
+  const items = previewItems(sec, v);
+  if (items) h += `<div class="p-group">${items}</div>`;
+  return h + `</div>`;
+}
+
 let TAB_ORDER = [];
 let activeIndex = 0;
 
@@ -1727,7 +1921,6 @@ function renderAll() {
   META.forEach((m) => caseGrid.append(buildField(m.label, m.key, m.type)));
   casePanel.append(caseGrid);
   casePanel.append(buildBudgetBlock(BUDGET));
-  casePanel.append(buildTeamBlock(TEAM));
   list.push({ id: "case", title: "案件情報", node: casePanel });
 
   // 企業概要
@@ -1759,6 +1952,8 @@ function renderAll() {
     }
 
     if (sec.kind === "check") p.append(buildChecklist(sec));
+    if (sec.kind === "team") p.append(buildTeamList(sec));
+    if (sec.kind === "scope") p.append(buildScope(sec));
 
     // 通常の設問（design セクションはリストの下に続く）
     if (sec.items) {
@@ -1839,7 +2034,6 @@ function generateMarkdown() {
   }
 
   md += budgetToMd(BUDGET);
-  md += teamToMd(TEAM);
 
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
@@ -1858,6 +2052,8 @@ function generateMarkdown() {
     if (sec.kind === "design") { md += designToMd(sec, si); return; }
     if (sec.kind === "check") { md += checkToMd(sec); return; }
     if (sec.kind === "schedule") { md += scheduleToMd(sec); return; }
+    if (sec.kind === "team") { md += teamToMd(sec); return; }
+    if (sec.kind === "scope") { md += scopeToMd(sec); return; }
     const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
     if (!filled.length) return;
     md += `## ${sec.title}\n\n`;
@@ -2036,7 +2232,6 @@ function buildDocHtml() {
   }
 
   h += budgetToHtml(BUDGET);
-  h += teamToHtml(TEAM);
 
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
@@ -2057,6 +2252,8 @@ function buildDocHtml() {
     if (sec.kind === "design") { h += designToHtml(sec, si); return; }
     if (sec.kind === "check") { h += checkToHtml(sec); return; }
     if (sec.kind === "schedule") { h += scheduleToHtml(sec); return; }
+    if (sec.kind === "team") { h += teamToHtml(sec); return; }
+    if (sec.kind === "scope") { h += scopeToHtml(sec); return; }
     const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
     if (!filled.length) return;
     h += `<h2>${esc(sec.title)}</h2>`;
@@ -2206,7 +2403,6 @@ function buildPreviewHtml() {
   META.forEach((m) => (h += prow(m.label, oneline(m.key))));
   h += `</div></div>`;
   h += previewBudget(BUDGET);
-  h += previewTeam(TEAM);
 
   h += `<div class="p-sec"><div class="p-sec-head"><div class="t">企業概要</div></div><div class="p-group">`;
   COMPANY.forEach((f) => (h += prow(f.label, oneline(f.key))));
@@ -2217,6 +2413,8 @@ function buildPreviewHtml() {
     if (sec.kind === "design") { h += previewDesign(sec, si); return; }
     if (sec.kind === "check") { h += previewCheck(sec); return; }
     if (sec.kind === "schedule") { h += previewSchedule(sec); return; }
+    if (sec.kind === "team") { h += previewTeam(sec); return; }
+    if (sec.kind === "scope") { h += previewScope(sec); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
       h += prow(it.type === "memo" ? it.label : it.q, oneline(itemKey(sec, it, ii)));
