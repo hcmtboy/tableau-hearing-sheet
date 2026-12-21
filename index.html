@@ -184,6 +184,46 @@
     line-height: 1.5;
   }
 
+  /* ===== 選択式の入力（チップ / プルダウン） ===== */
+  .choice { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.chip {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  button.chip:hover { border-color: var(--accent); color: var(--accent); }
+  button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .choice-row + .choice-row { margin-top: 12px; }
+  .choice-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  textarea.qa-note { min-height: 40px; margin-top: 12px; font-size: 13px; background: #fafbfc; }
+  .field select, .field input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .card-grid .field + .field, .card-grid .color-row + .field { margin-top: 0; }
+  .license-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .license-cell {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fafbfc;
+    cursor: text;
+  }
+  .license-name { display: block; font-size: 13px; font-weight: 600; color: var(--text); }
+  .license-name small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .license-cell input { margin-top: 8px; }
+
   /* ===== 案件情報タブ内の小見出し ===== */
   .sub-heading {
     display: flex; align-items: center; gap: 8px;
@@ -231,7 +271,7 @@
   .sched-head { font-size: 12px; font-weight: 600; color: var(--muted); }
   .sched-label { font-size: 14px; font-weight: 600; line-height: 1.4; }
   .sched-label small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
-  .sched-row input {
+  .sched-row input, .sched-row select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid var(--border);
@@ -335,6 +375,7 @@
     .team-list > .team-row:nth-child(2) { border-top: none; }
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
     .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .card-grid { grid-template-columns: 1fr; }
     .scope-row { grid-template-columns: 1fr 1.6fr; gap: 10px 12px; }
     .scope-row .sched-label { grid-column: 1 / -1; }
     .sched-head-row { display: none; }
@@ -704,15 +745,21 @@ const META = [
 ];
 
 const COMPANY = [
-  { key: "companyNameFull", label: "正式社名",         kind: "text" },
-  { key: "industry",        label: "業種・業態",       kind: "text" },
-  { key: "established",     label: "設立年",           kind: "text" },
-  { key: "employees",       label: "従業員数",         kind: "text" },
-  { key: "locations",       label: "拠点数・店舗数",   kind: "text" },
-  { key: "revenue",         label: "売上規模（年商）", kind: "text" },
-  { key: "website",         label: "Webサイト",        kind: "text" },
+  { key: "companyNameFull", label: "正式社名",       kind: "text" },
+  { key: "industry",        label: "業種・業態",     kind: "select",
+    options: ["小売", "飲食", "製造", "卸売・商社", "不動産", "建設", "医療・介護", "IT・通信", "サービス", "金融・保険", "物流・運輸", "教育", "官公庁・団体", "その他"] },
+  { key: "established",     label: "設立年",         kind: "text", placeholder: "例: 1998" },
+  { key: "employees",       label: "従業員数",       kind: "select",
+    options: ["〜10名", "11〜50名", "51〜100名", "101〜300名", "301〜1,000名", "1,001名以上"] },
+  { key: "locations",       label: "拠点数・店舗数", kind: "select",
+    options: ["1拠点", "2〜5", "6〜20", "21〜50", "51〜100", "101以上"] },
+  { key: "revenue",         label: "売上規模（年商）", kind: "select",
+    options: ["〜1億円", "1〜10億円", "10〜50億円", "50〜100億円", "100〜500億円", "500億円以上"] },
+  { key: "website",         label: "Webサイト",      kind: "text", placeholder: "https://" },
+  { key: "itEnvTools",      label: "使っているシステム・ツール", kind: "chips",
+    options: ["Excel", "Google スプレッドシート", "基幹システム", "POS", "会計ソフト（奉行・freee 等）", "kintone", "Salesforce", "BigQuery など DWH", "Microsoft 365", "Google Workspace"] },
   { key: "business",        label: "事業内容（主要事業・商品・サービス）", kind: "textarea" },
-  { key: "itEnv",           label: "既存システム・IT環境",               kind: "textarea" },
+  { key: "itEnv",           label: "システム・IT環境の補足",             kind: "textarea" },
 ];
 
 // 予算・契約（案件情報タブ内に表示）
@@ -720,10 +767,18 @@ const COMPANY = [
 const BUDGET = {
   title: "予算・契約",
   fields: [
-    { key: "budgetInitial", label: "初期構築費用（想定予算）", kind: "text", placeholder: "例: 150〜200万円" },
-    { key: "budgetMonthly", label: "月額保守費用",             kind: "text", placeholder: "例: 月5万円" },
-    { key: "budgetLicense", label: "ライセンス費用",           kind: "text", placeholder: "例: Creator 1 / Viewer 10 で年額◯円" },
-    { key: "contractType",  label: "契約形態",                 kind: "text", placeholder: "例: 請負 / 準委任 / 保守契約" },
+    { key: "budgetInitial", label: "初期構築費用（想定予算）", kind: "select",
+      options: ["〜50万円", "50〜100万円", "100〜200万円", "200〜300万円", "300〜500万円", "500万円以上", "未定"] },
+    { key: "budgetMonthly", label: "月額保守費用", kind: "select",
+      options: ["保守なし", "〜3万円", "3〜5万円", "5〜10万円", "10万円以上", "未定"] },
+    { key: "contractType",  label: "契約形態", kind: "select",
+      options: ["請負", "準委任", "請負＋保守契約", "準委任＋保守契約", "未定"] },
+  ],
+  // ライセンス種別ごとの数
+  licenses: [
+    { key: "licCreator",  label: "Creator",  desc: "作成・編集" },
+    { key: "licExplorer", label: "Explorer", desc: "既存データで編集" },
+    { key: "licViewer",   label: "Viewer",   desc: "閲覧のみ" },
   ],
   items: [
     { type: "qa", key: "s6_2", q: "予算・契約の補足（費用感・支払い条件・前提 等）" },
@@ -736,9 +791,20 @@ const SECTIONS = [
     no: 0, // 設問キー s0_* 用の固定番号（並び順を変えても変えない）
     title: "目的・背景",
     items: [
-      { type: "qa", q: "このプロジェクトの目的・実現したいこと（成功の定義）" },
-      { type: "qa", q: "現状の課題（今のデータの見方 / 属人化 / 集計に時間がかかる 等）" },
-      { type: "qa", q: "過去のBI・ダッシュボード導入経験と、うまくいかなかった点" },
+      { type: "choice", q: "このプロジェクトの目的・実現したいこと",
+        choices: [{ key: "goals", multi: true,
+          options: ["売上・業績の見える化", "予実管理", "店舗・拠点の比較", "商品・カテゴリ分析", "顧客分析", "在庫・発注の管理", "集計作業の自動化", "会議資料の作成", "属人化の解消"] }],
+        note: "補足（成功の定義・特に重視すること 等）" },
+      { type: "choice", q: "現状の課題",
+        choices: [{ key: "issues", multi: true,
+          options: ["集計に時間がかかる", "担当者しか作れない（属人化）", "部署ごとに数字がズレる", "データが散らばっている", "最新の数字がすぐ見られない", "見たい切り口で見られない", "Excelが重い・壊れやすい"] }],
+        note: "補足（具体的な困りごと 等）" },
+      { type: "choice", q: "過去のBI・ダッシュボード導入経験",
+        choices: [
+          { key: "biHistory", label: "経験", options: ["なし", "あり（定着した）", "あり（定着しなかった）"] },
+          { key: "biTools", label: "使ったツール", multi: true, options: ["Tableau", "Power BI", "Looker Studio", "Excel / スプレッドシート", "その他"] },
+        ],
+        note: "補足（うまくいかなかった点 等）" },
     ],
   },
   {
@@ -746,9 +812,21 @@ const SECTIONS = [
     no: 1, // 設問キー s1_* 用の固定番号（並び順を変えても変えない）
     title: "利用者・環境",
     items: [
-      { type: "qa", q: "誰が見るか（役割・人数。利用者ごとの関心の違いも）" },
-      { type: "qa", q: "閲覧環境（Tableau Cloud / Server / 未定）と閲覧デバイス（PC / タブレット / 大画面）" },
-      { type: "qa", q: "ライセンス状況（Creator / Explorer / Viewer の数、未契約か）" },
+      { type: "choice", q: "誰が見るか",
+        choices: [
+          { key: "viewers", label: "利用者", multi: true, options: ["経営層", "管理職", "現場担当者", "店舗・拠点の責任者", "営業", "経理・財務", "社外（取引先 等）"] },
+          { key: "viewerCount", label: "人数", options: ["〜5人", "6〜20人", "21〜50人", "51〜100人", "101人以上"] },
+        ],
+        note: "補足（利用者ごとの関心の違い 等）" },
+      { type: "choice", q: "閲覧環境と閲覧デバイス",
+        choices: [
+          { key: "platform", label: "閲覧環境", options: ["Tableau Cloud", "Tableau Server", "未定"] },
+          { key: "devices", label: "デバイス", multi: true, options: ["PC", "タブレット", "スマートフォン", "大画面モニター"] },
+        ],
+        note: "補足" },
+      { type: "choice", q: "ライセンスの契約状況（種別ごとの数は案件情報の「予算・契約」で入力）",
+        choices: [{ key: "licenseStatus", options: ["契約済み", "一部契約済み（追加購入）", "未契約（新規購入）", "未定"] }],
+        note: "補足（契約の更新時期 等）" },
     ],
   },
   {
@@ -768,7 +846,12 @@ const SECTIONS = [
       { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
     ],
     items: [
-      { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
+      { type: "choice", q: "会議体・連絡手段",
+        choices: [
+          { key: "meetingFreq", label: "定例の頻度", options: ["毎週", "隔週", "月1回", "必要なときのみ"] },
+          { key: "contactTools", label: "連絡手段", multi: true, options: ["Teams", "Slack", "Chatwork", "メール", "電話・Web会議"] },
+        ],
+        note: "補足（参加者 等）" },
     ],
   },
   {
@@ -832,15 +915,22 @@ const SECTIONS = [
       itemLabel: "データ",
       addLabel: "データを追加",
       fields: [
-        { key: "name", label: "データ名・発生元システム（POS / 基幹 / 会計 / 奉行 / kintone 等）", kind: "text" },
-        { key: "format", label: "提供形式・文字コード（CSV / Excel / DB / BigQuery / API、Shift-JIS / UTF-8）", kind: "textarea" },
-        { key: "location", label: "置き場所・アクセス可否（Googleドライブ / 共有フォルダ / FTP 等）", kind: "textarea" },
-        { key: "update", label: "更新頻度・前処理・運用担当（Tableau Prep / Python / 手作業）", kind: "textarea" },
+        { key: "name", label: "データ名・発生元システム", kind: "text", placeholder: "例: POSデータ、会計（奉行）" },
+        { key: "srcType", label: "提供形式", kind: "select",
+          options: ["CSV", "Excel", "Google スプレッドシート", "データベース（SQL Server・MySQL 等）", "DWH（BigQuery 等）", "API・クラウドサービス", "その他"] },
+        { key: "encoding", label: "文字コード", kind: "select", options: ["UTF-8", "Shift-JIS", "不明"] },
+        { key: "storage", label: "置き場所", kind: "select",
+          options: ["Google ドライブ", "OneDrive / SharePoint", "社内の共有フォルダ", "FTP / SFTP", "クラウドのDB・DWH", "システムから直接接続", "その他"] },
+        { key: "access", label: "アクセス可否", kind: "select", options: ["アクセス可", "申請が必要", "アクセス不可", "不明"] },
+        { key: "freq", label: "更新頻度", kind: "select", options: ["リアルタイム", "毎日", "毎週", "毎月", "不定期", "一回のみ"] },
+        { key: "prep", label: "前処理", kind: "select", options: ["不要", "Tableau Prep", "Python など", "手作業（Excel）", "未定"] },
         { key: "join", label: "結合キー・マスタ・補足（顧客ID / 店舗コード / 日付、マスタの有無）", kind: "textarea" },
       ],
     },
     items: [
-      { type: "qa", q: "既存の集計ロジック・指標定義書の有無（複数データ共通・定義ズレ防止）" },
+      { type: "choice", q: "既存の集計ロジック・指標定義書",
+        choices: [{ key: "metricDoc", options: ["あり（共有できる）", "あり（共有できない）", "なし", "不明"] }],
+        note: "補足（複数データで定義がズレていないか 等）" },
     ],
   },
   {
@@ -854,10 +944,17 @@ const SECTIONS = [
       itemLabel: "ダッシュボード",
       addLabel: "ダッシュボードを追加",
       fields: [
-        { key: "name", label: "ダッシュボード名", kind: "text" },
-        { key: "purpose", label: "目的・利用シーン（誰が・何のために見るか）", kind: "textarea" },
-        { key: "content", label: "内容（表示する画面・グラフ・フィルター・インタラクション 等）", kind: "textarea" },
-        { key: "metrics", label: "指標・分析軸・切り口（KPI / 期間・店舗・商品 / 前年比・ランキング 等）", kind: "textarea" },
+        { key: "name", label: "ダッシュボード名", kind: "text", placeholder: "例: 店舗別売上ダッシュボード" },
+        { key: "scenes", label: "利用シーン", kind: "chips",
+          options: ["毎日の確認", "週次の会議", "月次・経営会議", "現場での随時確認", "分析・深掘り"] },
+        { key: "charts", label: "表示したい内容", kind: "chips",
+          options: ["KPIの数値", "推移（折れ線）", "比較（棒グラフ）", "構成比", "表・クロス集計", "地図", "ランキング"] },
+        { key: "axes", label: "分析の切り口", kind: "chips",
+          options: ["期間（日・週・月）", "店舗・拠点", "商品・カテゴリ", "顧客", "担当者", "地域"] },
+        { key: "compare", label: "比較", kind: "chips", options: ["前年比", "前月比", "予算比", "目標達成率"] },
+        { key: "metrics", label: "主な指標（KPI）", kind: "textarea", placeholder: "例: 売上・客数・客単価・粗利率" },
+        { key: "purpose", label: "目的・補足（誰が・何のために見るか）", kind: "textarea" },
+        { key: "content", label: "画面の補足（フィルター・インタラクション 等）", kind: "textarea" },
       ],
     },
   },
@@ -877,8 +974,14 @@ const SECTIONS = [
       ],
     },
     items: [
-      { type: "qa", q: "その他のデザイン指定（ロゴ / フォント / 表記ルール 等）" },
-      { type: "qa", q: "エクスポート要件（PDF / 画像 / データDL / 定期メール配信）" },
+      { type: "choice", q: "その他のデザイン指定",
+        choices: [{ key: "designReqs", multi: true,
+          options: ["ロゴを入れる", "指定のフォントあり", "コーポレートカラーあり", "社内の表記ルールあり", "既存資料のデザインに合わせる", "特になし"] }],
+        note: "補足" },
+      { type: "choice", q: "エクスポート要件",
+        choices: [{ key: "exports", multi: true,
+          options: ["PDF", "画像", "データ（CSV）のダウンロード", "定期メール配信", "印刷", "不要"] }],
+        note: "補足" },
     ],
   },
   {
@@ -886,7 +989,7 @@ const SECTIONS = [
     no: 6, // 設問キー s6_* 用の固定番号（並び順を変えても変えない）
     title: "スケジュール",
     kind: "schedule",
-    note: "主なマイルストーンの日付を入力してください。未定のものは空欄、目安の場合は補足に「目安」と書いてください。足りない項目は「マイルストーンを追加」で増やせます。",
+    note: "主なマイルストーンの日付と状態（確定・目安・調整中）を選んでください。未定のものは空欄で構いません。足りない項目は「マイルストーンを追加」で増やせます。",
     milestones: [
       { key: "kickoff",      label: "キックオフ",             desc: "体制・進め方の確認" },
       { key: "data",         label: "データ・資料の受領",     desc: "必要情報チェックの資料がそろう日" },
@@ -905,7 +1008,7 @@ const SECTIONS = [
       fields: [
         { key: "name", label: "マイルストーン名", kind: "text" },
         { key: "date", label: "日付", kind: "date" },
-        { key: "note", label: "補足", kind: "text" },
+        { key: "status", label: "状態", kind: "select", options: ["確定", "目安", "調整中"] },
       ],
     },
     items: [
@@ -917,7 +1020,7 @@ const SECTIONS = [
     no: 9,
     title: "必要情報チェック",
     kind: "check",
-    note: "構築を始めるまでに必要な資料・情報です。状況と担当・期限を記入し、受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
+    note: "構築を始めるまでに必要な資料・情報です。状況と期限を選び、受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
     groups: [
       {
         title: "データ",
@@ -1072,7 +1175,12 @@ function currentProject() {
 function applyState(data) {
   data = data || {};
   document.querySelectorAll("[data-key]").forEach((node) => {
-    node.value = node.dataset.key in data ? data[node.dataset.key] : "";
+    const val = node.dataset.key in data ? data[node.dataset.key] : "";
+    node.value = val;
+    if (node.tagName === "SELECT" && val && node.value !== val) {
+      node.append(el("option", { value: val }, `${val}（以前の入力）`));
+      node.value = val;
+    }
   });
 }
 
@@ -1324,16 +1432,144 @@ function injectIcons() {
   });
 }
 
-function buildField(label, key, kind, placeholder) {
-  const wrap = el("div", { class: "field" + (kind === "textarea" ? " full" : "") });
+function buildField(label, key, kind, opts = {}) {
+  const wide = kind === "textarea" || kind === "chips";
+  const wrap = el("div", { class: "field" + (wide ? " full" : "") });
   wrap.append(el("label", {}, label));
-  if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: placeholder || "入力…" }));
+  if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: opts.placeholder || "入力…" }));
+  else if (kind === "select") wrap.append(buildSelect(key, opts.options, label));
+  else if (kind === "chips") wrap.append(buildChoice({ key, options: opts.options, multi: opts.multi !== false }, label));
   else {
     const attrs = { type: kind || "text", dataset: { key } };
-    if (placeholder) attrs.placeholder = placeholder;
+    if (opts.placeholder) attrs.placeholder = opts.placeholder;
     wrap.append(el("input", attrs));
   }
   return wrap;
+}
+
+/* ============================================================
+   選択式の入力（プルダウン / チップ）
+   チップの値は hidden input に「、」区切りで保存する
+   ============================================================ */
+const CHOICE_SEP = "、";
+
+function buildSelect(key, options, ariaLabel) {
+  const select = el("select", { dataset: { key }, "aria-label": ariaLabel });
+  select.append(el("option", { value: "" }, "選択してください"));
+  options.forEach((o) => select.append(el("option", { value: o }, o)));
+  return select;
+}
+
+function splitChoice(value) {
+  return String(value || "").split(CHOICE_SEP).map((x) => x.trim()).filter(Boolean);
+}
+
+function buildChoice(c, ariaLabel) {
+  const wrap = el("div", { class: "choice", role: "group", "aria-label": ariaLabel || "" });
+  wrap.dataset.multi = c.multi ? "1" : "";
+  const hidden = el("input", { type: "hidden", dataset: { key: c.key } });
+  wrap.append(hidden);
+  c.options.forEach((opt) => {
+    const chip = el("button", { type: "button", class: "chip", "aria-pressed": "false" }, opt);
+    chip.dataset.value = opt;
+    chip.addEventListener("click", () => toggleChoice(wrap, opt));
+    wrap.append(chip);
+  });
+  return wrap;
+}
+
+// チップの選択を切り替え（単一選択は同じチップでもう一度押すと解除）
+function toggleChoice(wrap, opt) {
+  const hidden = wrap.querySelector('input[type="hidden"]');
+  const order = Array.from(wrap.querySelectorAll(".chip")).map((b) => b.dataset.value);
+  let vals = splitChoice(hidden.value);
+  if (wrap.dataset.multi) {
+    vals = vals.includes(opt) ? vals.filter((x) => x !== opt) : [...vals, opt];
+  } else {
+    vals = vals.includes(opt) ? [] : [opt];
+  }
+  // 選択肢の並び順で保存（選択肢にない以前の入力は末尾に残す）
+  const known = order.filter((o) => vals.includes(o));
+  const legacy = vals.filter((x) => !order.includes(x));
+  hidden.value = [...known, ...legacy].join(CHOICE_SEP);
+  syncChoice(wrap);
+  hidden.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function syncChoice(wrap) {
+  const vals = splitChoice(wrap.querySelector('input[type="hidden"]').value);
+  wrap.querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", vals.includes(b.dataset.value) ? "true" : "false"));
+}
+
+function refreshChoices() {
+  document.querySelectorAll(".choice").forEach(syncChoice);
+}
+
+// 設問1つ分（自由記述 / 選択式＋補足）
+function buildItem(sec, it, ii) {
+  const wrap = el("div", { class: "qa" });
+  wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
+  if (it.type === "choice") {
+    it.choices.forEach((c) => {
+      if (it.choices.length > 1) {
+        const row = el("div", { class: "choice-row" });
+        row.append(el("span", { class: "choice-label" }, c.label));
+        row.append(buildChoice(c, c.label));
+        wrap.append(row);
+      } else {
+        wrap.append(buildChoice(c, it.q));
+      }
+    });
+    wrap.append(el("textarea", { class: "qa-note", rows: "1", dataset: { key: itemKey(sec, it, ii) }, placeholder: it.note || "補足（任意）" }));
+    return wrap;
+  }
+  wrap.append(el("textarea", {
+    dataset: { key: itemKey(sec, it, ii) },
+    placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
+  }));
+  return wrap;
+}
+
+// 設問の回答（選択式は「選択した内容」と「補足」をまとめる）
+function answerText(v, sec, it, ii) {
+  const note = (v[itemKey(sec, it, ii)] || "").trim();
+  if (it.type !== "choice") return note;
+  const parts = it.choices
+    .map((c) => {
+      const val = (v[c.key] || "").trim();
+      return val ? (it.choices.length > 1 ? `${c.label}：${val}` : val) : "";
+    })
+    .filter(Boolean);
+  return [...parts, note].filter(Boolean).join("\n");
+}
+
+// Markdown 用：回答の各行を箇条書きにする
+function mdAnswer(ans) {
+  return ans.split("\n").filter((l) => l.trim()).map((l) => `  - ${l.trim()}\n`).join("");
+}
+
+// 以前の保存データを新しい入力形式へ引き継ぐ
+// ・データの旧自由記述（提供形式 / 置き場所 / 更新頻度）→ 結合キー・補足欄へ
+// ・必要情報チェックの旧「担当・期限」→ 格納場所・備考欄へ
+function migrateLegacy(data) {
+  const d = { ...data };
+  const append = (key, line) => { d[key] = [(d[key] || "").trim(), line].filter(Boolean).join("\n"); };
+  const SRC_LABELS = { format: "提供形式・文字コード", location: "置き場所・アクセス可否", update: "更新頻度・前処理・運用担当" };
+  Object.keys(d).forEach((k) => {
+    const val = String(d[k] || "").trim();
+    let m = k.match(/^src(\d+)_(format|location|update)$/);
+    if (m) {
+      if (val) append(`src${m[1]}_join`, `${SRC_LABELS[m[2]]}: ${val}`);
+      delete d[k];
+      return;
+    }
+    m = k.match(/^chk_(\w+)_note$/);
+    if (m) {
+      if (val) append(`chk_${m[1]}_location`, `担当・期限: ${val}`);
+      delete d[k];
+    }
+  });
+  return d;
 }
 
 /* ============================================================
@@ -1358,6 +1594,8 @@ function buildCard(list, idx) {
   head.append(del);
   card.append(head);
 
+  const grid = el("div", { class: "card-grid" });
+  card.append(grid);
   list.fields.forEach((f) => {
     const key = `${list.prefix}${idx}_${f.key}`;
     if (f.kind === "color") {
@@ -1367,9 +1605,9 @@ function buildCard(list, idx) {
       const hex = el("span", { class: "color-hex" }, DEFAULT_COLOR);
       input.addEventListener("input", () => { hex.textContent = input.value; });
       row.append(input, hex);
-      card.append(row);
+      grid.append(row);
     } else {
-      card.append(buildField(f.label, key, f.kind));
+      grid.append(buildField(f.label, key, f.kind, f));
     }
   });
   return card;
@@ -1403,6 +1641,7 @@ function fillListValues(prefix, arr) {
       if (node && obj[f.key]) node.value = obj[f.key];
     });
   });
+  refreshChoices();
 }
 
 function addListItem(prefix) {
@@ -1445,7 +1684,7 @@ function deriveCount(data, prefix) {
 
 // data をフォーム全体へ反映（動的リストの件数復元 → 値流し込み）
 function loadFormData(data) {
-  data = data || {};
+  data = migrateLegacy(data || {});
   SECTIONS.forEach((sec) => {
     if (!sec.list) return;
     let count = deriveCount(data, sec.list.prefix);
@@ -1455,6 +1694,7 @@ function loadFormData(data) {
     renderListCards(sec);
   });
   applyState(data);
+  refreshChoices();
   refreshColorHexes();
   refreshChecklist();
   refreshScope();
@@ -1483,12 +1723,7 @@ function subHeading(iconName, text) {
 // 自由記述の設問（体制・チェックの末尾など）
 function buildQaItems(sec) {
   const frag = document.createDocumentFragment();
-  (sec.items || []).forEach((it, ii) => {
-    const wrap = el("div", { class: "qa" });
-    wrap.append(el("div", { class: "q" }, it.q));
-    wrap.append(el("textarea", { dataset: { key: itemKey(sec, it, ii) }, placeholder: "回答を入力…" }));
-    frag.append(wrap);
-  });
+  (sec.items || []).forEach((it, ii) => frag.append(buildItem(sec, it, ii)));
   return frag;
 }
 
@@ -1496,10 +1731,36 @@ function buildBudgetBlock(sec) {
   const wrap = el("div", { class: "budget-block" });
   wrap.append(subHeading("wallet", sec.title));
   const grid = el("div", { class: "meta-grid" });
-  sec.fields.forEach((f) => grid.append(buildField(f.label, f.key, f.kind, f.placeholder)));
+  sec.fields.forEach((f) => grid.append(buildField(f.label, f.key, f.kind, f)));
+
+  // ライセンス数（種別ごと）
+  const lic = el("div", { class: "field full" });
+  lic.append(el("label", {}, "ライセンス数（Tableau）"));
+  const licGrid = el("div", { class: "license-grid" });
+  sec.licenses.forEach((l) => {
+    const cell = el("label", { class: "license-cell" });
+    const name = el("span", { class: "license-name" }, l.label);
+    name.append(el("small", {}, l.desc));
+    cell.append(name);
+    cell.append(el("input", { type: "number", min: "0", step: "1", inputmode: "numeric", placeholder: "0", dataset: { key: l.key }, "aria-label": `${l.label}のライセンス数` }));
+    licGrid.append(cell);
+  });
+  lic.append(licGrid);
+  grid.append(lic);
+
   wrap.append(grid);
   wrap.append(buildQaItems(sec));
   return wrap;
+}
+
+// 予算・契約の記入済み行 [ラベル, 値]
+function budgetRows(sec, v) {
+  const rows = sec.fields.filter((f) => (v[f.key] || "").trim()).map((f) => [f.label, v[f.key].trim()]);
+  const lic = sec.licenses
+    .filter((l) => String(v[l.key] || "").trim() !== "")
+    .map((l) => `${l.label} ${String(v[l.key]).trim()}`);
+  if (lic.length) rows.push(["ライセンス数", lic.join(" / ")]);
+  return rows;
 }
 
 function buildTeamList(sec) {
@@ -1529,7 +1790,7 @@ function buildTeamList(sec) {
 
 /* ============================================================
    必要情報チェック（状況 ＋ 備考）
-   data-key は chk_${item}_status / chk_${item}_note
+   data-key は chk_${item}_status / chk_${item}_due / chk_${item}_location
    ============================================================ */
 const CHECK_STATUSES = ["依頼中", "受領済", "対象外"]; // 未選択（空）は「未確認」
 const CHECK_UNSET = "未確認";
@@ -1567,11 +1828,11 @@ function buildChecklist(sec) {
       CHECK_STATUSES.forEach((st) => select.append(el("option", { value: st }, st)));
       row.append(select);
       row.append(el("input", {
-        type: "text",
+        type: "date",
         class: "check-note",
-        dataset: { key: checkKey(it.key, "note") },
-        placeholder: "担当・期限",
-        "aria-label": `${it.label}の担当・期限`,
+        dataset: { key: checkKey(it.key, "due") },
+        title: "期限",
+        "aria-label": `${it.label}の期限`,
       }));
       row.append(buildCheckLocation(it));
       wrap.append(row);
@@ -1658,7 +1919,7 @@ function checkCounts(sec, v, items) {
 
 function checkTouched(sec, v) {
   return checkItems(sec).some((it) =>
-    ["status", "note", "location"].some((f) => (v[checkKey(it.key, f)] || "").trim()));
+    ["status", "due", "location"].some((f) => (v[checkKey(it.key, f)] || "").trim()));
 }
 
 // セレクトの色分けと「受領済 x / y 件」表示を更新
@@ -1681,14 +1942,14 @@ function refreshChecklist() {
 
 /* ============================================================
    スケジュール（固定マイルストーン ＋ 追加行）
-   固定: ms_${key}_date / ms_${key}_note、追加: mx${n}_name / _date / _note
+   固定: ms_${key}_date / ms_${key}_status、追加: mx${n}_name / _date / _status
    ============================================================ */
 function msKey(key, field) { return `ms_${key}_${field}`; }
 
 function buildMilestones(sec) {
   const wrap = el("div", { class: "sched-list" });
   const head = el("div", { class: "sched-row sched-head-row" });
-  ["マイルストーン", "日付", "補足（担当・前提 等）"].forEach((t) => head.append(el("div", { class: "sched-head" }, t)));
+  ["マイルストーン", "日付", "状態"].forEach((t) => head.append(el("div", { class: "sched-head" }, t)));
   wrap.append(head);
   sec.milestones.forEach((m) => {
     const row = el("div", { class: "sched-row" });
@@ -1696,7 +1957,7 @@ function buildMilestones(sec) {
     label.append(el("small", {}, m.desc));
     row.append(label);
     row.append(el("input", { type: "date", dataset: { key: msKey(m.key, "date") }, "aria-label": `${m.label}の日付` }));
-    row.append(el("input", { type: "text", dataset: { key: msKey(m.key, "note") }, placeholder: "補足", "aria-label": `${m.label}の補足` }));
+    row.append(buildSelect(msKey(m.key, "status"), SCHED_STATUSES, `${m.label}の状態`));
     wrap.append(row);
   });
   return wrap;
@@ -1709,7 +1970,7 @@ function buildListRow(list, idx) {
   row.append(el("input", { type: "text", dataset: { key: key("name") }, placeholder: "マイルストーン名", "aria-label": `${list.itemLabel} ${idx + 1} の名前` }));
   row.append(el("input", { type: "date", dataset: { key: key("date") }, "aria-label": `${list.itemLabel} ${idx + 1} の日付` }));
   const last = el("div", { class: "sched-note-cell" });
-  last.append(el("input", { type: "text", dataset: { key: key("note") }, placeholder: "補足", "aria-label": `${list.itemLabel} ${idx + 1} の補足` }));
+  last.append(buildSelect(key("status"), SCHED_STATUSES, `${list.itemLabel} ${idx + 1} の状態`));
   const del = el("button", { class: "list-del", type: "button", title: "削除" });
   del.append(makeIcon("trash"));
   del.addEventListener("click", () => removeListItem(list.prefix, idx));
@@ -1717,6 +1978,8 @@ function buildListRow(list, idx) {
   row.append(last);
   return row;
 }
+
+const SCHED_STATUSES = ["確定", "目安", "調整中"];
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 // 2027-03-31 → 2027/03/31（水）
@@ -1731,13 +1994,13 @@ function formatDateJa(iso) {
 function scheduleRows(sec, v) {
   const t = (k) => (v[k] || "").trim();
   const rows = sec.milestones
-    .map((m) => ({ name: m.label, date: t(msKey(m.key, "date")), note: t(msKey(m.key, "note")) }))
-    .filter((r) => r.date || r.note);
+    .map((m) => ({ name: m.label, date: t(msKey(m.key, "date")), status: t(msKey(m.key, "status")) }))
+    .filter((r) => r.date || r.status);
   const n = listCounts[sec.list.prefix] || 0;
   for (let i = 0; i < n; i++) {
     const k = (f) => t(`${sec.list.prefix}${i}_${f}`);
-    if (!k("name") && !k("date") && !k("note")) continue;
-    rows.push({ name: k("name") || `${sec.list.itemLabel} ${i + 1}`, date: k("date"), note: k("note") });
+    if (!k("name") && !k("date") && !k("status")) continue;
+    rows.push({ name: k("name") || `${sec.list.itemLabel} ${i + 1}`, date: k("date"), status: k("status") });
   }
   return rows.sort((a, b) => (a.date && b.date ? a.date.localeCompare(b.date) : a.date ? -1 : b.date ? 1 : 0));
 }
@@ -1747,8 +2010,8 @@ function scheduleToMd(sec) {
   const rows = scheduleRows(sec, v);
   let body = "";
   if (rows.length) {
-    body += "| マイルストーン | 日付 | 補足 |\n| --- | --- | --- |\n";
-    rows.forEach((r) => (body += `| ${mdCell(r.name)} | ${formatDateJa(r.date) || "未定"} | ${mdCell(r.note)} |\n`));
+    body += "| マイルストーン | 日付 | 状態 |\n| --- | --- | --- |\n";
+    rows.forEach((r) => (body += `| ${mdCell(r.name)} | ${formatDateJa(r.date) || "未定"} | ${r.status} |\n`));
     body += "\n";
   }
   body += itemsToMd(sec, v);
@@ -1760,8 +2023,8 @@ function scheduleToHtml(sec) {
   const rows = scheduleRows(sec, v);
   let body = "";
   if (rows.length) {
-    body += `<table class="grid"><tr><th>マイルストーン</th><th>日付</th><th>補足</th></tr>`;
-    rows.forEach((r) => (body += `<tr><td>${esc(r.name)}</td><td>${esc(formatDateJa(r.date) || "未定")}</td><td>${esc(r.note)}</td></tr>`));
+    body += `<table class="grid"><tr><th>マイルストーン</th><th>日付</th><th>状態</th></tr>`;
+    rows.forEach((r) => (body += `<tr><td>${esc(r.name)}</td><td>${esc(formatDateJa(r.date) || "未定")}</td><td>${esc(r.status)}</td></tr>`));
     body += "</table>";
   }
   body += itemsToHtml(sec, v);
@@ -1773,13 +2036,13 @@ function previewSchedule(sec) {
   let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
   sec.milestones.forEach((m) => {
     const d = formatDateJa((v[msKey(m.key, "date")] || "").trim());
-    const note = (v[msKey(m.key, "note")] || "").trim();
-    h += previewRow(m.label, [d, note].filter(Boolean).join("　"));
+    const st = (v[msKey(m.key, "status")] || "").trim();
+    h += previewRow(m.label, [d, st].filter(Boolean).join("　"));
   });
   const n = listCounts[sec.list.prefix] || 0;
   for (let i = 0; i < n; i++) {
     const k = (f) => (v[`${sec.list.prefix}${i}_${f}`] || "").trim();
-    h += previewRow(k("name") || `${sec.list.itemLabel} ${i + 1}`, [formatDateJa(k("date")), k("note")].filter(Boolean).join("　"));
+    h += previewRow(k("name") || `${sec.list.itemLabel} ${i + 1}`, [formatDateJa(k("date")), k("status")].filter(Boolean).join("　"));
   }
   return h + previewItems(sec, v) + `</div></div>`;
 }
@@ -1927,7 +2190,7 @@ function renderAll() {
   const compPanel = el("section", { class: "panel block", dataset: { panel: "company" } });
   compPanel.append(panelHeading(PANEL_ICONS.company, "企業概要"));
   const compGrid = el("div", { class: "meta-grid" });
-  COMPANY.forEach((f) => compGrid.append(buildField(f.label, f.key, f.kind)));
+  COMPANY.forEach((f) => compGrid.append(buildField(f.label, f.key, f.kind, f)));
   compPanel.append(compGrid);
   list.push({ id: "company", title: "企業概要", node: compPanel });
 
@@ -1956,17 +2219,7 @@ function renderAll() {
     if (sec.kind === "scope") p.append(buildScope(sec));
 
     // 通常の設問（design セクションはリストの下に続く）
-    if (sec.items) {
-      sec.items.forEach((it, ii) => {
-        const wrap = el("div", { class: "qa" });
-        wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
-        wrap.append(el("textarea", {
-          dataset: { key: itemKey(sec, it, ii) },
-          placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
-        }));
-        p.append(wrap);
-      });
-    }
+    if (sec.items) sec.items.forEach((it, ii) => p.append(buildItem(sec, it, ii)));
 
     list.push({ id: sec.id, title: sec.title, node: p });
   });
@@ -2035,7 +2288,7 @@ function generateMarkdown() {
 
   md += budgetToMd(BUDGET);
 
-  const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
+  const compText = COMPANY.filter((f) => f.kind !== "textarea" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
   if (compText.length || compArea.length) {
     md += "## 企業概要\n\n";
@@ -2054,14 +2307,14 @@ function generateMarkdown() {
     if (sec.kind === "schedule") { md += scheduleToMd(sec); return; }
     if (sec.kind === "team") { md += teamToMd(sec); return; }
     if (sec.kind === "scope") { md += scopeToMd(sec); return; }
-    const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
+    const filled = sec.items.filter((it, ii) => answerText(v, sec, it, ii));
     if (!filled.length) return;
     md += `## ${sec.title}\n\n`;
     sec.items.forEach((it, ii) => {
-      const ans = has(itemKey(sec, it, ii));
+      const ans = answerText(v, sec, it, ii);
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
-      md += `- **${label}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
+      md += `- **${label}**\n${mdAnswer(ans)}`;
     });
     md += "\n";
   });
@@ -2097,8 +2350,8 @@ function listToMd(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = one(itemKey(sec, it, ii));
-      if (ans) body += `- **${it.q}**\n  - ${ans}\n`;
+      const ans = answerText(v, sec, it, ii).replace(/\n/g, " / ");
+      if (ans) body += `- **${it.q}**\n${mdAnswer(ans)}`;
     });
   }
   return body.trim() ? `## ${sec.title}\n\n` + body.replace(/\n+$/, "\n") + "\n" : "";
@@ -2121,9 +2374,9 @@ function designToMd(sec, si) {
   if (colors) body += "### キーカラー\n\n" + colors + "\n";
 
   sec.items.forEach((it, ii) => {
-    const ans = has(itemKey(sec, it, ii));
+    const ans = answerText(v, sec, it, ii);
     if (!ans) return;
-    body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
+    body += `- **${it.q}**\n${mdAnswer(ans)}`;
   });
 
   return body ? "## ダッシュボードデザイン\n\n" + body + "\n" : "";
@@ -2133,8 +2386,8 @@ function designToMd(sec, si) {
 function itemsToMd(sec, v) {
   let body = "";
   (sec.items || []).forEach((it, ii) => {
-    const ans = (v[itemKey(sec, it, ii)] || "").trim();
-    if (ans) body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
+    const ans = answerText(v, sec, it, ii);
+    if (ans) body += `- **${it.q}**\n${mdAnswer(ans)}`;
   });
   return body;
 }
@@ -2146,11 +2399,11 @@ function mdCell(s) {
 
 function budgetToMd(sec) {
   const v = getState();
-  const rows = sec.fields.filter((f) => (v[f.key] || "").trim());
+  const rows = budgetRows(sec, v);
   let body = "";
   if (rows.length) {
     body += "| 項目 | 内容 |\n| --- | --- |\n";
-    rows.forEach((f) => (body += `| ${f.label} | ${mdCell(v[f.key])} |\n`));
+    rows.forEach(([label, val]) => (body += `| ${label} | ${mdCell(val)} |\n`));
     body += "\n";
   }
   body += itemsToMd(sec, v);
@@ -2180,11 +2433,11 @@ function checkToMd(sec) {
     const c = checkCounts(sec, v);
     body += `受領済 ${c.received} / ${c.total} 件（対象外を除く）\n\n`;
     sec.groups.forEach((g) => {
-      body += `### ${g.title}\n\n| 項目 | 状況 | 担当・期限 |\n| --- | --- | --- |\n`;
+      body += `### ${g.title}\n\n| 項目 | 状況 | 期限 |\n| --- | --- | --- |\n`;
       let locs = "";
       g.items.forEach((it) => {
         const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
-        body += `| ${it.label} | ${st} | ${mdCell(v[checkKey(it.key, "note")] || "")} |\n`;
+        body += `| ${it.label} | ${st} | ${formatDateJa((v[checkKey(it.key, "due")] || "").trim())} |\n`;
         const loc = (v[checkKey(it.key, "location")] || "").trim();
         if (loc) locs += `- **${splitLabel(it.label)[0]}**\n` + loc.split("\n").filter((l) => l.trim()).map((l) => `  - ${l.trim()}\n`).join("");
       });
@@ -2233,7 +2486,7 @@ function buildDocHtml() {
 
   h += budgetToHtml(BUDGET);
 
-  const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
+  const compText = COMPANY.filter((f) => f.kind !== "textarea" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
   if (compText.length || compArea.length) {
     h += "<h2>企業概要</h2>";
@@ -2254,11 +2507,11 @@ function buildDocHtml() {
     if (sec.kind === "schedule") { h += scheduleToHtml(sec); return; }
     if (sec.kind === "team") { h += teamToHtml(sec); return; }
     if (sec.kind === "scope") { h += scopeToHtml(sec); return; }
-    const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
+    const filled = sec.items.filter((it, ii) => answerText(v, sec, it, ii));
     if (!filled.length) return;
     h += `<h2>${esc(sec.title)}</h2>`;
     sec.items.forEach((it, ii) => {
-      const ans = has(itemKey(sec, it, ii));
+      const ans = answerText(v, sec, it, ii);
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
       h += `<div class="qa-item"><div class="q-text">${esc(label)}</div><div class="a-text">${esc(ans)}</div></div>`;
@@ -2288,7 +2541,7 @@ function listToHtml(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = has(itemKey(sec, it, ii));
+      const ans = answerText(v, sec, it, ii);
       if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
     });
   }
@@ -2311,7 +2564,7 @@ function designToHtml(sec, si) {
   if (swatches) body += `<h3>キーカラー</h3>${swatches}`;
 
   sec.items.forEach((it, ii) => {
-    const ans = has(itemKey(sec, it, ii));
+    const ans = answerText(v, sec, it, ii);
     if (!ans) return;
     body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
   });
@@ -2322,7 +2575,7 @@ function designToHtml(sec, si) {
 function itemsToHtml(sec, v) {
   let body = "";
   (sec.items || []).forEach((it, ii) => {
-    const ans = (v[itemKey(sec, it, ii)] || "").trim();
+    const ans = answerText(v, sec, it, ii);
     if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
   });
   return body;
@@ -2330,11 +2583,11 @@ function itemsToHtml(sec, v) {
 
 function budgetToHtml(sec) {
   const v = getState();
-  const rows = sec.fields.filter((f) => (v[f.key] || "").trim());
+  const rows = budgetRows(sec, v);
   let body = "";
   if (rows.length) {
     body += "<table>";
-    rows.forEach((f) => (body += `<tr><th>${esc(f.label)}</th><td>${esc(v[f.key].trim())}</td></tr>`));
+    rows.forEach(([label, val]) => (body += `<tr><th>${esc(label)}</th><td>${esc(val)}</td></tr>`));
     body += "</table>";
   }
   body += itemsToHtml(sec, v);
@@ -2369,11 +2622,11 @@ function checkToHtml(sec) {
     const c = checkCounts(sec, v);
     body += `<p>受領済 ${c.received} / ${c.total} 件（対象外を除く）</p>`;
     sec.groups.forEach((g) => {
-      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>担当・期限</th><th>格納場所・備考</th></tr>`;
+      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>期限</th><th>格納場所・備考</th></tr>`;
       g.items.forEach((it) => {
         const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
         const loc = (v[checkKey(it.key, "location")] || "").trim();
-        body += `<tr><td>${esc(it.label)}</td><td>${esc(st)}</td><td>${esc((v[checkKey(it.key, "note")] || "").trim())}</td><td class="loc">${linkify(loc)}</td></tr>`;
+        body += `<tr><td>${esc(it.label)}</td><td>${esc(st)}</td><td>${esc(formatDateJa((v[checkKey(it.key, "due")] || "").trim()))}</td><td class="loc">${linkify(loc)}</td></tr>`;
       });
       body += "</table>";
     });
@@ -2417,7 +2670,7 @@ function buildPreviewHtml() {
     if (sec.kind === "scope") { h += previewScope(sec); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
-      h += prow(it.type === "memo" ? it.label : it.q, oneline(itemKey(sec, it, ii)));
+      h += prow(it.type === "memo" ? it.label : it.q, answerText(v, sec, it, ii));
     });
     h += `</div></div>`;
   });
@@ -2445,7 +2698,7 @@ function listToPreview(sec, si) {
   if (sec.items) {
     let items = "";
     sec.items.forEach((it, ii) => {
-      const val = one(itemKey(sec, it, ii));
+      const val = answerText(v, sec, it, ii);
       items += `<div class="p-row"><div class="k">${esc(it.type === "memo" ? it.label : it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
     });
     if (items) h += `<div class="p-group">${items}</div>`;
@@ -2467,7 +2720,7 @@ function previewDesign(sec, si) {
   }
   h += `<div class="p-row"><div class="k">キーカラー</div><div class="v${colors ? "" : " empty"}" style="text-align:right;">${colors || "—"}</div></div>`;
   sec.items.forEach((it, ii) => {
-    const val = one(itemKey(sec, it, ii));
+    const val = answerText(v, sec, it, ii);
     h += `<div class="p-row"><div class="k">${esc(it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
   });
   return h + `</div></div>`;
@@ -2478,13 +2731,15 @@ function previewRow(label, val) {
 }
 
 function previewItems(sec, v) {
-  return (sec.items || []).map((it, ii) => previewRow(it.q, (v[itemKey(sec, it, ii)] || "").trim().replace(/\n/g, " "))).join("");
+  return (sec.items || []).map((it, ii) => previewRow(it.q, answerText(v, sec, it, ii))).join("");
 }
 
 function previewBudget(sec) {
   const v = getState();
   let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
   sec.fields.forEach((f) => (h += previewRow(f.label, (v[f.key] || "").trim())));
+  const lic = budgetRows(sec, v).find(([label]) => label === "ライセンス数");
+  h += previewRow("ライセンス数", lic ? lic[1] : "");
   return h + previewItems(sec, v) + `</div></div>`;
 }
 
@@ -2509,9 +2764,9 @@ function previewCheck(sec) {
     h += `<div class="p-group"><div class="gt">${esc(g.title)}</div>`;
     g.items.forEach((it) => {
       const st = (v[checkKey(it.key, "status")] || "").trim();
-      const note = (v[checkKey(it.key, "note")] || "").trim();
+      const due = formatDateJa((v[checkKey(it.key, "due")] || "").trim());
       const loc = (v[checkKey(it.key, "location")] || "").trim();
-      h += previewRow(it.label, [[st, note].filter(Boolean).join("："), loc].filter(Boolean).join("\n"));
+      h += previewRow(it.label, [[st, due && `期限 ${due}`].filter(Boolean).join("　"), loc].filter(Boolean).join("\n"));
     });
     h += `</div>`;
   });
