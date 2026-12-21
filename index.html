@@ -235,11 +235,11 @@
     border-bottom: 1px solid var(--border);
   }
   .check-group-count { font-size: 12px; font-weight: 600; color: var(--muted); }
-  /* 1段目: 項目名 ＋ 状況、2段目: 備考（横幅いっぱい） */
+  /* 1段目: 項目名・状況・担当期限を横並び、2段目: 格納場所・備考（横幅いっぱい） */
   .check-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 132px;
-    grid-template-areas: "label status" "note note";
+    grid-template-columns: minmax(0, 1fr) 116px minmax(0, 0.7fr);
+    grid-template-areas: "label status note" "loc loc loc";
     gap: 10px 16px;
     align-items: center;
     padding: 16px 0;
@@ -249,7 +249,21 @@
   .check-label { grid-area: label; font-size: 14px; font-weight: 600; line-height: 1.5; }
   .check-label small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
   .check-row select { grid-area: status; cursor: pointer; }
-  .check-row .check-note { grid-area: note; background: #fafbfc; font-size: 13px; }
+  .check-row .check-note { grid-area: note; font-size: 13px; }
+  .check-loc { grid-area: loc; }
+  .check-loc textarea { min-height: 42px; font-size: 13px; background: #fafbfc; border-radius: 8px; }
+  .check-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+  button.btn-xs { padding: 4px 10px; font-size: 12px; }
+  button.btn-xs .icon svg { width: 13px; height: 13px; }
+  .check-links { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .check-links a {
+    display: inline-block; max-width: 280px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; color: var(--accent); text-decoration: none;
+    background: #eff4ff; padding: 2px 10px; border-radius: 999px;
+  }
+  .check-links a:hover { text-decoration: underline; }
+
   .check-row select[data-status="依頼中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
   .check-row select[data-status="受領済"] { background: #dcfce7; color: #15803d; border-color: #86efac; }
   .check-row select[data-status="対象外"] { background: #f1f5f9; color: #64748b; }
@@ -260,7 +274,7 @@
     .team-head-row { display: none; }
     .team-role { grid-column: 1 / -1; }
     .team-list > .team-row:nth-child(2) { border-top: none; }
-    .check-row { grid-template-columns: minmax(0, 1fr) 112px; }
+    .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
   }
 
   /* ===== 繰り返し追加リスト（ダッシュボード / キーカラー） ===== */
@@ -455,7 +469,7 @@
   .p-group .gt { font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 6px; }
   .p-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin: 6px 0; }
   .p-row .k { min-width: 38%; color: #64748b; font-size: 12px; }
-  .p-row .v { text-align: right; font-weight: 700; font-size: 12px; color: #1e293b; white-space: pre-wrap; }
+  .p-row .v { text-align: right; font-weight: 700; font-size: 12px; color: #1e293b; white-space: pre-wrap; overflow-wrap: anywhere; }
   .p-row .v.empty { color: #94a3b8; font-weight: 600; }
   .p-swatch { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; }
   .p-swatch .sw { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
@@ -504,6 +518,7 @@
     #doc th, #doc td { border: 1px solid #999; padding: 5px 8px; text-align: left; }
     #doc th { background: #eee; width: 30%; }
     #doc table.grid th { width: auto; }
+    #doc td.loc { white-space: pre-wrap; word-break: break-all; }
     #doc .qa-item { margin: 8px 0; page-break-inside: avoid; }
     #doc .q-text { font-weight: 700; }
     #doc .a-text { margin: 2px 0 0 16px; white-space: pre-wrap; }
@@ -762,7 +777,7 @@ const SECTIONS = [
     no: 9,
     title: "必要情報チェック",
     kind: "check",
-    note: "構築を始めるまでに必要な資料・情報です。状況を選び、担当者や期限を備考に記入してください。",
+    note: "構築を始めるまでに必要な資料・情報です。状況と担当・期限を記入し、受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
     groups: [
       {
         title: "データ",
@@ -1103,6 +1118,7 @@ const ICONS = {
   eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+  paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
 };
 
@@ -1396,13 +1412,81 @@ function buildChecklist(sec) {
         type: "text",
         class: "check-note",
         dataset: { key: checkKey(it.key, "note") },
-        placeholder: "備考（担当・期限 等）",
-        "aria-label": `${it.label}の備考`,
+        placeholder: "担当・期限",
+        "aria-label": `${it.label}の担当・期限`,
       }));
+      row.append(buildCheckLocation(it));
       wrap.append(row);
     });
   });
   return wrap;
+}
+
+/* ===== 格納場所・備考（URL / フォルダ / ファイル情報） ===== */
+const URL_RE = /https?:\/\/[^\s<>"'、。「」（）]+/g;
+
+function extractUrls(text) {
+  return Array.from(new Set(String(text || "").match(URL_RE) || []));
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes}B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
+
+function formatDate(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// 選んだファイルの名前・サイズ・更新日を格納場所欄へ追記（ファイル本体は読み込まない）
+function appendFileInfo(textarea, files) {
+  const lines = Array.from(files).map((f) => `ファイル: ${f.name}（${formatSize(f.size)}・${formatDate(f.lastModified)}更新）`);
+  if (!lines.length) return;
+  const cur = textarea.value.replace(/\s+$/, "");
+  textarea.value = (cur ? cur + "\n" : "") + lines.join("\n");
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function buildCheckLocation(it) {
+  const box = el("div", { class: "check-loc" });
+  const ta = el("textarea", {
+    dataset: { key: checkKey(it.key, "location") },
+    rows: "1",
+    placeholder: "格納場所・備考（URL / フォルダパス / ファイル名 等）",
+    "aria-label": `${it.label}の格納場所・備考`,
+  });
+  box.append(ta);
+
+  const tools = el("div", { class: "check-tools" });
+  const picker = el("input", { type: "file", multiple: "", hidden: "" });
+  picker.addEventListener("change", () => {
+    appendFileInfo(ta, picker.files);
+    picker.value = "";
+  });
+  const btn = el("button", { class: "btn-soft btn-xs", type: "button" });
+  btn.append(makeIcon("paperclip"));
+  btn.append(document.createTextNode("ファイル情報を追加"));
+  btn.addEventListener("click", () => picker.click());
+  tools.append(btn, picker, el("div", { class: "check-links" }));
+  box.append(tools);
+  return box;
+}
+
+// 格納場所欄の URL をリンクとして表示し、欄の高さを内容に合わせる
+function refreshCheckLinks() {
+  document.querySelectorAll(".check-loc").forEach((box) => {
+    const ta = box.querySelector("textarea");
+    if (ta.offsetParent) {
+      ta.style.height = "auto";
+      ta.style.height = ta.scrollHeight + 2 + "px";
+    }
+    const links = box.querySelector(".check-links");
+    links.replaceChildren(...extractUrls(ta.value).map((u) =>
+      el("a", { href: u, target: "_blank", rel: "noopener noreferrer", title: u }, u)));
+  });
 }
 
 // 受領済の件数（対象外を除く）
@@ -1416,12 +1500,13 @@ function checkCounts(sec, v, items) {
 
 function checkTouched(sec, v) {
   return checkItems(sec).some((it) =>
-    (v[checkKey(it.key, "status")] || "").trim() || (v[checkKey(it.key, "note")] || "").trim());
+    ["status", "note", "location"].some((f) => (v[checkKey(it.key, f)] || "").trim()));
 }
 
 // セレクトの色分けと「受領済 x / y 件」表示を更新
 function refreshChecklist() {
   document.querySelectorAll(".check-row select").forEach((sel) => { sel.dataset.status = sel.value; });
+  refreshCheckLinks();
   const sec = SECTIONS.find((x) => x.kind === "check");
   const box = document.getElementById("check-summary");
   if (!sec || !box) return;
@@ -1528,6 +1613,7 @@ function setActive(id) {
   });
   updatePager();
   renderProgress();
+  refreshCheckLinks();
   window.scrollTo({ top: 0 });
   const activeBtn = document.querySelector(`#tabs button[data-target="${id}"]`);
   if (activeBtn) activeBtn.scrollIntoView({ inline: "center", block: "nearest" });
@@ -1689,18 +1775,21 @@ function checkToMd(sec) {
     const c = checkCounts(sec, v);
     body += `受領済 ${c.received} / ${c.total} 件（対象外を除く）\n\n`;
     sec.groups.forEach((g) => {
-      body += `### ${g.title}\n\n| 項目 | 状況 | 備考 |\n| --- | --- | --- |\n`;
+      body += `### ${g.title}\n\n| 項目 | 状況 | 担当・期限 |\n| --- | --- | --- |\n`;
+      let locs = "";
       g.items.forEach((it) => {
         const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
         body += `| ${it.label} | ${st} | ${mdCell(v[checkKey(it.key, "note")] || "")} |\n`;
+        const loc = (v[checkKey(it.key, "location")] || "").trim();
+        if (loc) locs += `- **${splitLabel(it.label)[0]}**\n` + loc.split("\n").filter((l) => l.trim()).map((l) => `  - ${l.trim()}\n`).join("");
       });
+      if (locs) body += `\n格納場所・備考\n\n${locs}`;
       body += "\n";
     });
   }
   body += itemsToMd(sec, v);
   return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
 }
-
 function fileBaseName() {
   const v = getState();
   const name = (v.caseName || "").trim().replace(/[\\/:*?"<>|\s]+/g, "_");
@@ -1847,6 +1936,11 @@ function teamToHtml(sec) {
   return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
 }
 
+// エスケープ済みテキスト内の URL をリンクにする
+function linkify(text) {
+  return esc(text).replace(URL_RE, (u) => `<a href="${u}">${u}</a>`);
+}
+
 function checkToHtml(sec) {
   const v = getState();
   let body = "";
@@ -1854,10 +1948,11 @@ function checkToHtml(sec) {
     const c = checkCounts(sec, v);
     body += `<p>受領済 ${c.received} / ${c.total} 件（対象外を除く）</p>`;
     sec.groups.forEach((g) => {
-      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>備考</th></tr>`;
+      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>担当・期限</th><th>格納場所・備考</th></tr>`;
       g.items.forEach((it) => {
         const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
-        body += `<tr><td>${esc(it.label)}</td><td>${esc(st)}</td><td>${esc((v[checkKey(it.key, "note")] || "").trim())}</td></tr>`;
+        const loc = (v[checkKey(it.key, "location")] || "").trim();
+        body += `<tr><td>${esc(it.label)}</td><td>${esc(st)}</td><td>${esc((v[checkKey(it.key, "note")] || "").trim())}</td><td class="loc">${linkify(loc)}</td></tr>`;
       });
       body += "</table>";
     });
@@ -1865,7 +1960,6 @@ function checkToHtml(sec) {
   body += itemsToHtml(sec, v);
   return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
 }
-
 function exportPdf() {
   document.getElementById("doc").innerHTML = buildDocHtml();
   window.print();
@@ -1985,7 +2079,8 @@ function previewCheck(sec) {
     g.items.forEach((it) => {
       const st = (v[checkKey(it.key, "status")] || "").trim();
       const note = (v[checkKey(it.key, "note")] || "").trim();
-      h += previewRow(it.label, [st, note].filter(Boolean).join("："));
+      const loc = (v[checkKey(it.key, "location")] || "").trim();
+      h += previewRow(it.label, [[st, note].filter(Boolean).join("："), loc].filter(Boolean).join("\n"));
     });
     h += `</div>`;
   });
