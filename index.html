@@ -210,17 +210,13 @@
     background: #fff;
   }
   .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
-  .w-field label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
-  .w-tag {
-    display: inline-block; min-width: 50px; padding: 2px 8px; border-radius: 6px;
-    background: #eff6ff; color: var(--accent); font-size: 11px; font-weight: 700; text-align: center; letter-spacing: .02em;
-  }
+  .w-field label { font-size: 13px; color: var(--text); }
   .w-field textarea { min-height: 72px; }
-  /* 重要な Why・What は大きく目立たせる */
-  .w-key label { font-size: 14px; }
-  .w-key .w-tag { background: var(--accent); color: #fff; }
+  /* 重要な内容・目的は大きく目立たせる */
+  .w-key label { font-size: 14px; padding-left: 8px; border-left: 3px solid var(--accent); }
   .field.full.w-key textarea { min-height: 128px; font-size: 14px; line-height: 1.7; border-color: #bfdbfe; background: #fff; }
   .w-key + .w-field:not(.w-key) { margin-top: 6px; }
+  .card-grid .field.full textarea[data-key$="_content"] { min-height: 72px; }
   .card-grid .field.full input[type="text"] { max-width: calc(50% - 8px); }
   .card-grid .field + .field, .card-grid .color-row + .field { margin-top: 0; }
   .license-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -961,7 +957,7 @@ const SECTIONS = [
     id: "dashboard",
     no: 3, // 設問キー s3_* 用の固定番号（並び順を変えても変えない）
     title: "ダッシュボード内容",
-    note: "作成するダッシュボードを1枚ずつ追加し、5W1H（誰が・何を・いつ・どこで・なぜ・どのように見るか）で整理してください。わかる項目だけで構いません。",
+    note: "作成するダッシュボードを1枚ずつ追加し、内容・目的・利用ユーザー・利用タイミングを整理してください。わかる項目だけで構いません。",
     kind: "list",
     list: {
       prefix: "dash",
@@ -969,20 +965,17 @@ const SECTIONS = [
       addLabel: "ダッシュボードを追加",
       fields: [
         { key: "name", label: "ダッシュボード名", kind: "text", full: true, placeholder: "例: 店舗別売上ダッシュボード" },
-        // 5W1H（What / Why / How は以前の metrics / purpose / content のキーを引き継ぐ）
-        // 重要な Why・What は全幅の大きな欄で先頭に、残りの4つは2列で並べる
-        { key: "purpose", tag: "Why",   label: "Why：何のために見るか",   kind: "textarea", key5w: true,
-          placeholder: "例: 売上が落ちている店舗を早く見つけて、週内に手を打てるようにするため。今は月末に集計するまで気づけない" },
-        { key: "metrics", tag: "What",  label: "What：何を見るか",        kind: "textarea", key5w: true,
+        // 内容・目的は重要なので全幅の大きな欄。キーは以前の metrics / purpose / content を引き継ぐ
+        { key: "metrics", label: "ダッシュボード内容", kind: "textarea", key5w: true,
           placeholder: "例: 売上・客数・客単価・粗利率、予算達成率。店舗ごとの前年比と、日別の推移" },
-        { key: "who",     tag: "Who",   label: "Who：誰が見るか",         kind: "textarea", half: true,
+        { key: "purpose", label: "ダッシュボード目的", kind: "textarea", key5w: true,
+          placeholder: "例: 売上が落ちている店舗を早く見つけて、週内に手を打てるようにするため。今は月末に集計するまで気づけない" },
+        { key: "who",     label: "利用ユーザー",       kind: "textarea", half: true,
           placeholder: "例: 店長・エリアマネージャー（約20名）、経営層" },
-        { key: "when",    tag: "When",  label: "When：いつ見るか",        kind: "textarea", half: true,
+        { key: "when",    label: "利用タイミング",     kind: "textarea", half: true,
           placeholder: "例: 毎朝の開店前、週次の店長会議、月初の経営会議" },
-        { key: "where",   tag: "Where", label: "Where：どこで見るか",     kind: "textarea", half: true,
-          placeholder: "例: 事務所のPC、会議室の大画面、外出先のスマホ" },
-        { key: "content", tag: "How",   label: "How：どのように見るか",   kind: "textarea", half: true,
-          placeholder: "例: 店舗・期間で絞り込む、前年比で比べる、表とグラフを切り替える" },
+        { key: "content", label: "その他要件",         kind: "textarea", wfield: true,
+          placeholder: "例: 会議室の大画面で見る、店舗・期間で絞り込みたい、表とグラフを切り替えたい" },
       ],
     },
   },
@@ -1462,14 +1455,8 @@ function injectIcons() {
 
 function buildField(label, key, kind, opts = {}) {
   const wide = (kind === "textarea" && !opts.half) || kind === "chips" || opts.full === true;
-  const wrap = el("div", { class: "field" + (wide ? " full" : "") + (opts.tag ? " w-field" : "") + (opts.key5w ? " w-key" : "") });
-  if (opts.tag) {
-    const lab = el("label", {});
-    lab.append(el("span", { class: "w-tag" }, opts.tag), label.replace(/^[A-Za-z]+：/, ""));
-    wrap.append(lab);
-  } else {
-    wrap.append(el("label", {}, label));
-  }
+  const wrap = el("div", { class: "field" + (wide ? " full" : "") + (opts.half || opts.wfield ? " w-field" : "") + (opts.key5w ? " w-field w-key" : "") });
+  wrap.append(el("label", {}, label));
   if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: opts.placeholder || "入力…" }));
   else if (kind === "select") wrap.append(buildSelect(key, opts.options, label));
   else if (kind === "chips") wrap.append(buildChoice({ key, options: opts.options, multi: opts.multi !== false }, label));
@@ -1594,10 +1581,10 @@ function migrateLegacy(data) {
   if (reqOwner && !SCOPE_REQ_KEYS.some((k) => scopeKey(k, "owner") in d)) {
     SCOPE_REQ_KEYS.forEach((k) => (d[scopeKey(k, "owner")] = reqOwner));
   }
-  // ダッシュボード：以前のチップ（利用シーン / 表示内容 / 切り口 / 比較）→ 5W1H の欄
-  const DASH_MOVE = { scenes: ["when", ""], charts: ["metrics", "表示: "], axes: ["content", "切り口: "], compare: ["content", "比較: "] };
+  // ダッシュボード：以前のチップ（利用シーン / 表示内容 / 切り口 / 比較）と閲覧場所 → 対応する欄
+  const DASH_MOVE = { scenes: ["when", ""], charts: ["metrics", "表示: "], axes: ["content", "切り口: "], compare: ["content", "比較: "], where: ["content", "閲覧場所: "] };
   Object.keys(d).forEach((k) => {
-    const m = k.match(/^dash(\d+)_(scenes|charts|axes|compare)$/);
+    const m = k.match(/^dash(\d+)_(scenes|charts|axes|compare|where)$/);
     if (!m) return;
     const val = String(d[k] || "").trim();
     const [to, prefix] = DASH_MOVE[m[2]];
