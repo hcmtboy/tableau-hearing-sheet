@@ -184,50 +184,82 @@
     line-height: 1.5;
   }
 
-  /* ===== 構築体制（役割 × 先方 / 自社） ===== */
-  .team-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px 12px;
-    align-items: center;
-    margin-bottom: 16px;
+  /* ===== 案件情報タブ内の小見出し ===== */
+  .sub-heading {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 15px; margin: 32px 0 12px; padding-top: 24px;
+    border-top: 1px solid var(--border);
   }
+  .sub-heading .icon { color: var(--accent); }
+  .sub-heading .icon svg { width: 16px; height: 16px; }
+
+  /* ===== 構築体制（役割 × 先方 / 自社） ===== */
+  .team-list { margin: 4px 0 20px; }
+  .team-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .team-head-row { padding: 0 0 8px; border-top: none; }
   .team-head { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .team-role { font-size: 13px; font-weight: 600; }
-  .team-role small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
-  .team-grid input, .check-row input, .check-row select {
+  .team-role { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .team-role small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .team-row input, .check-row input, .check-row select {
     width: 100%;
-    padding: 8px 10px;
+    padding: 10px 12px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 8px;
     font-family: inherit;
     font-size: 14px;
     background: #fff;
   }
 
   /* ===== 必要情報チェック ===== */
-  .check-summary { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
-  .check-group-title { font-size: 13px; font-weight: 700; margin: 18px 0 4px; }
+  .check-summary {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 0 0 8px;
+  }
+  .check-summary-text { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .check-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .check-bar i { display: block; height: 100%; width: 0; background: #16a34a; border-radius: 999px; transition: width .3s; }
+  .check-group-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 14px; font-weight: 700;
+    margin: 28px 0 0; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .check-group-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+  /* 1段目: 項目名 ＋ 状況、2段目: 備考（横幅いっぱい） */
   .check-row {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) 104px minmax(0, 1fr);
-    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    grid-template-areas: "label status" "note note";
+    gap: 10px 16px;
     align-items: center;
-    padding: 8px 0;
+    padding: 16px 0;
     border-top: 1px dashed var(--border);
   }
-  .check-label { font-size: 13px; }
+  .check-group-title + .check-row { border-top: none; }
+  .check-label { grid-area: label; font-size: 14px; line-height: 1.6; }
+  .check-row select { grid-area: status; cursor: pointer; }
+  .check-row .check-note { grid-area: note; background: #fafbfc; font-size: 13px; }
   .check-row select[data-status="依頼中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
   .check-row select[data-status="受領済"] { background: #dcfce7; color: #15803d; border-color: #86efac; }
   .check-row select[data-status="対象外"] { background: #f1f5f9; color: #64748b; }
-  .check-block { margin-bottom: 16px; }
+  .check-block { margin-bottom: 20px; }
 
   @media (max-width: 640px) {
-    .team-grid { grid-template-columns: 1fr 1fr; }
-    .team-grid .team-head { display: none; }
-    .team-role { grid-column: 1 / -1; margin-top: 6px; }
-    .check-row { grid-template-columns: 1fr 1fr; }
-    .check-label { grid-column: 1 / -1; }
+    .team-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .team-head-row { display: none; }
+    .team-role { grid-column: 1 / -1; }
+    .team-list > .team-row:nth-child(2) { border-top: none; }
+    .check-row { grid-template-columns: minmax(0, 1fr) 112px; }
   }
 
   /* ===== 繰り返し追加リスト（ダッシュボード / キーカラー） ===== */
@@ -602,6 +634,26 @@ const COMPANY = [
   { key: "itEnv",           label: "既存システム・IT環境",               kind: "textarea" },
 ];
 
+// 構築体制（案件情報タブ内に表示。設問キーは従来どおり s8_*）
+const TEAM = {
+  no: 8,
+  title: "構築体制",
+  note: "役割ごとに先方・自社の担当者（氏名・部署）を記入してください。未定の役割は空欄で構いません。兼任の場合は同じ方を記入してください。",
+  roles: [
+    { key: "owner",    label: "プロジェクト責任者", desc: "全体の進行・最終判断" },
+    { key: "approver", label: "承認者",             desc: "要件・成果物の承認" },
+    { key: "business", label: "業務担当",           desc: "要件の確認・指標の定義" },
+    { key: "data",     label: "データ担当",         desc: "データ抽出・システム接続" },
+    { key: "admin",    label: "Tableau管理者",      desc: "サイト・ユーザー・権限の管理" },
+    { key: "dev",      label: "ダッシュボード開発", desc: "設計・構築" },
+    { key: "tester",   label: "テスト・受入担当",   desc: "数値の検証・受入確認" },
+    { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
+  ],
+  items: [
+    { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
+  ],
+};
+
 const SECTIONS = [
   {
     id: "purpose",
@@ -702,26 +754,6 @@ const SECTIONS = [
       { type: "qa", q: "クライアント側の窓口・データ提供担当（連絡レスポンスの速さも）" },
       { type: "qa", q: "想定予算・費用感（初期構築 + 月額保守 + ライセンス）と契約形態" },
       { type: "qa", q: "Tableauライセンス費用の負担はどちらか" },
-    ],
-  },
-  {
-    id: "team",
-    no: 8,
-    title: "構築体制",
-    kind: "team",
-    note: "役割ごとに先方・自社の担当者（氏名・部署）を記入してください。未定の役割は空欄で構いません。兼任の場合は同じ方を記入してください。",
-    roles: [
-      { key: "owner",    label: "プロジェクト責任者", desc: "全体の進行・最終判断" },
-      { key: "approver", label: "承認者",             desc: "要件・成果物の承認" },
-      { key: "business", label: "業務担当",           desc: "要件の確認・指標の定義" },
-      { key: "data",     label: "データ担当",         desc: "データ抽出・システム接続" },
-      { key: "admin",    label: "Tableau管理者",      desc: "サイト・ユーザー・権限の管理" },
-      { key: "dev",      label: "ダッシュボード開発", desc: "設計・構築" },
-      { key: "tester",   label: "テスト・受入担当",   desc: "数値の検証・受入確認" },
-      { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
-    ],
-    items: [
-      { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
     ],
   },
   {
@@ -1083,7 +1115,6 @@ const PANEL_ICONS = {
   design: "palette",
   security: "shield",
   schedule: "calendar",
-  team: "network",
   checklist: "list-checks",
   memo: "clipboard",
 };
@@ -1099,7 +1130,6 @@ const TAB_LABELS = {
   design: "デザイン",
   security: "権限",
   schedule: "日程",
-  team: "体制",
   checklist: "必要情報",
   memo: "メモ",
 };
@@ -1271,24 +1301,55 @@ const TEAM_SIDES = [
 ];
 function teamKey(role, side) { return `team_${role}_${side}`; }
 
-function buildTeamGrid(sec) {
-  const grid = el("div", { class: "team-grid" });
-  grid.append(el("div", { class: "team-head" }, "役割"));
-  TEAM_SIDES.forEach((sd) => grid.append(el("div", { class: "team-head" }, `${sd.label}（氏名・部署）`)));
+// 案件情報タブ内の小見出し
+function subHeading(iconName, text) {
+  const h = el("h3", { class: "sub-heading" });
+  h.append(makeIcon(iconName));
+  h.append(document.createTextNode(text));
+  return h;
+}
+
+// 自由記述の設問（体制・チェックの末尾など）
+function buildQaItems(sec) {
+  const frag = document.createDocumentFragment();
+  (sec.items || []).forEach((it, ii) => {
+    const wrap = el("div", { class: "qa" });
+    wrap.append(el("div", { class: "q" }, it.q));
+    wrap.append(el("textarea", { dataset: { key: qaKey(sec.no, ii) }, placeholder: "回答を入力…" }));
+    frag.append(wrap);
+  });
+  return frag;
+}
+
+function buildTeamBlock(sec) {
+  const wrap = el("div", { class: "team-block" });
+  wrap.append(subHeading("network", sec.title));
+  wrap.append(el("div", { class: "note" }, sec.note));
+
+  const table = el("div", { class: "team-list" });
+  const head = el("div", { class: "team-row team-head-row" });
+  head.append(el("div", { class: "team-head" }, "役割"));
+  TEAM_SIDES.forEach((sd) => head.append(el("div", { class: "team-head" }, `${sd.label}（氏名・部署）`)));
+  table.append(head);
+
   sec.roles.forEach((r) => {
+    const row = el("div", { class: "team-row" });
     const role = el("div", { class: "team-role" }, r.label);
     role.append(el("small", {}, r.desc));
-    grid.append(role);
+    row.append(role);
     TEAM_SIDES.forEach((sd) => {
-      grid.append(el("input", {
+      row.append(el("input", {
         type: "text",
         dataset: { key: teamKey(r.key, sd.key) },
         placeholder: `${sd.label}：氏名・部署`,
         "aria-label": `${r.label}（${sd.label}）`,
       }));
     });
+    table.append(row);
   });
-  return grid;
+  wrap.append(table);
+  wrap.append(buildQaItems(sec));
+  return wrap;
 }
 
 /* ============================================================
@@ -1302,9 +1363,18 @@ function checkItems(sec) { return sec.groups.flatMap((g) => g.items); }
 
 function buildChecklist(sec) {
   const wrap = el("div", { class: "check-block" });
-  wrap.append(el("div", { class: "check-summary", id: "check-summary" }));
-  sec.groups.forEach((g) => {
-    wrap.append(el("div", { class: "check-group-title" }, g.title));
+  const summary = el("div", { class: "check-summary" });
+  summary.append(el("div", { class: "check-summary-text", id: "check-summary" }));
+  const bar = el("div", { class: "check-bar" });
+  bar.append(el("i", { id: "check-bar" }));
+  summary.append(bar);
+  wrap.append(summary);
+
+  sec.groups.forEach((g, gi) => {
+    const title = el("div", { class: "check-group-title" });
+    title.append(el("span", {}, g.title));
+    title.append(el("span", { class: "check-group-count", dataset: { group: String(gi) } }));
+    wrap.append(title);
     g.items.forEach((it) => {
       const row = el("div", { class: "check-row" });
       row.append(el("div", { class: "check-label" }, it.label));
@@ -1314,6 +1384,7 @@ function buildChecklist(sec) {
       row.append(select);
       row.append(el("input", {
         type: "text",
+        class: "check-note",
         dataset: { key: checkKey(it.key, "note") },
         placeholder: "備考（担当・期限 等）",
         "aria-label": `${it.label}の備考`,
@@ -1325,8 +1396,8 @@ function buildChecklist(sec) {
 }
 
 // 受領済の件数（対象外を除く）
-function checkCounts(sec, v) {
-  const items = checkItems(sec);
+function checkCounts(sec, v, items) {
+  items = items || checkItems(sec);
   const statuses = items.map((it) => (v[checkKey(it.key, "status")] || "").trim());
   const total = statuses.filter((st) => st !== "対象外").length;
   const received = statuses.filter((st) => st === "受領済").length;
@@ -1344,8 +1415,15 @@ function refreshChecklist() {
   const sec = SECTIONS.find((x) => x.kind === "check");
   const box = document.getElementById("check-summary");
   if (!sec || !box) return;
-  const c = checkCounts(sec, getState());
+  const v = getState();
+  const c = checkCounts(sec, v);
   box.textContent = `受領済 ${c.received} / ${c.total} 件（対象外を除く）`;
+  document.getElementById("check-bar").style.width = (c.total ? Math.round((c.received / c.total) * 100) : 0) + "%";
+  sec.groups.forEach((g, gi) => {
+    const node = document.querySelector(`.check-group-count[data-group="${gi}"]`);
+    const gc = checkCounts(sec, v, g.items);
+    if (node) node.textContent = `${gc.received} / ${gc.total}`;
+  });
 }
 
 let TAB_ORDER = [];
@@ -1362,6 +1440,7 @@ function renderAll() {
   const caseGrid = el("div", { class: "meta-grid" });
   META.forEach((m) => caseGrid.append(buildField(m.label, m.key, m.type)));
   casePanel.append(caseGrid);
+  casePanel.append(buildTeamBlock(TEAM));
   list.push({ id: "case", title: "案件情報", node: casePanel });
 
   // 企業概要
@@ -1390,7 +1469,6 @@ function renderAll() {
       p.append(addBtn);
     }
 
-    if (sec.kind === "team") p.append(buildTeamGrid(sec));
     if (sec.kind === "check") p.append(buildChecklist(sec));
 
     // 通常の設問（design セクションはリストの下に続く）
@@ -1470,6 +1548,8 @@ function generateMarkdown() {
     md += "\n";
   }
 
+  md += teamToMd(TEAM);
+
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
   if (compText.length || compArea.length) {
@@ -1485,7 +1565,6 @@ function generateMarkdown() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { md += listToMd(sec, si); return; }
     if (sec.kind === "design") { md += designToMd(sec, si); return; }
-    if (sec.kind === "team") { md += teamToMd(sec); return; }
     if (sec.kind === "check") { md += checkToMd(sec); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
     if (!filled.length) return;
@@ -1648,6 +1727,8 @@ function buildDocHtml() {
     h += "</table>";
   }
 
+  h += teamToHtml(TEAM);
+
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
   const compArea = COMPANY.filter((f) => f.kind === "textarea" && has(f.key));
   if (compText.length || compArea.length) {
@@ -1665,7 +1746,6 @@ function buildDocHtml() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { h += listToHtml(sec, si); return; }
     if (sec.kind === "design") { h += designToHtml(sec, si); return; }
-    if (sec.kind === "team") { h += teamToHtml(sec); return; }
     if (sec.kind === "check") { h += checkToHtml(sec); return; }
     const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
     if (!filled.length) return;
@@ -1797,6 +1877,7 @@ function buildPreviewHtml() {
   h += `<div class="p-sec"><div class="p-sec-head"><div class="t">案件情報</div></div><div class="p-group">`;
   META.forEach((m) => (h += prow(m.label, oneline(m.key))));
   h += `</div></div>`;
+  h += previewTeam(TEAM);
 
   h += `<div class="p-sec"><div class="p-sec-head"><div class="t">企業概要</div></div><div class="p-group">`;
   COMPANY.forEach((f) => (h += prow(f.label, oneline(f.key))));
@@ -1805,7 +1886,6 @@ function buildPreviewHtml() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { h += listToPreview(sec, si); return; }
     if (sec.kind === "design") { h += previewDesign(sec, si); return; }
-    if (sec.kind === "team") { h += previewTeam(sec); return; }
     if (sec.kind === "check") { h += previewCheck(sec); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
