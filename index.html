@@ -419,8 +419,8 @@
   }
   .check-links a:hover { text-decoration: underline; }
 
-  .check-row select[data-status="依頼中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
-  .check-row select[data-status="受領済"] { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .check-row select[data-status="対応中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .check-row select[data-status="対応済"] { background: #dcfce7; color: #15803d; border-color: #86efac; }
   .check-row select[data-status="対象外"] { background: #f1f5f9; color: #64748b; }
   .check-block { margin-bottom: 20px; }
 
@@ -1091,7 +1091,7 @@ const SECTIONS = [
     no: 9,
     title: "必要情報チェック",
     kind: "check",
-    note: "構築を始めるまでに必要な資料・情報です。状況と期限を選び、受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
+    note: "構築を始めるまでに必要な資料・情報です。状況と期限を選び、用意した・受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
     groups: [
       {
         title: "データ",
@@ -1752,6 +1752,11 @@ function migrateLegacy(data) {
   const d = { ...data };
   const append = (key, line) => { d[key] = [(d[key] || "").trim(), line].filter(Boolean).join("\n"); };
   const SRC_LABELS = { format: "提供形式・文字コード", location: "置き場所・アクセス可否", update: "更新頻度・前処理・運用担当" };
+  // 必要情報チェック：以前の状況（依頼中 / 受領済）→ 対応中 / 対応済
+  const OLD_CHECK_STATUS = { "依頼中": "対応中", "受領済": "対応済" };
+  Object.keys(d).forEach((k) => {
+    if (/^chk_.+_status$/.test(k) && OLD_CHECK_STATUS[d[k]]) d[k] = OLD_CHECK_STATUS[d[k]];
+  });
   // スコープ：以前の「要件定義・ヒアリング」の担当を細分化した各項目へ引き継ぐ
   const reqOwner = String(d.scope_requirements_owner || "").trim();
   if (reqOwner && !SCOPE_REQ_KEYS.some((k) => scopeKey(k, "owner") in d)) {
@@ -2012,7 +2017,7 @@ function buildTeamList(sec) {
    必要情報チェック（状況 ＋ 備考）
    data-key は chk_${item}_status / chk_${item}_due / chk_${item}_location
    ============================================================ */
-const CHECK_STATUSES = ["依頼中", "受領済", "対象外"]; // 未選択（空）は「未確認」
+const CHECK_STATUSES = ["対応中", "対応済", "対象外"]; // 未選択（空）は「未確認」
 const CHECK_UNSET = "未確認";
 function checkKey(item, field) { return `chk_${item}_${field}`; }
 function checkItems(sec) { return sec.groups.flatMap((g) => g.items); }
@@ -2128,13 +2133,13 @@ function refreshCheckLinks() {
   });
 }
 
-// 受領済の件数（対象外を除く）
+// 対応済の件数（対象外を除く）
 function checkCounts(sec, v, items) {
   items = items || checkItems(sec);
   const statuses = items.map((it) => (v[checkKey(it.key, "status")] || "").trim());
   const total = statuses.filter((st) => st !== "対象外").length;
-  const received = statuses.filter((st) => st === "受領済").length;
-  return { total, received };
+  const done = statuses.filter((st) => st === "対応済").length;
+  return { total, done };
 }
 
 function checkTouched(sec, v) {
@@ -2142,7 +2147,7 @@ function checkTouched(sec, v) {
     ["status", "due", "location"].some((f) => (v[checkKey(it.key, f)] || "").trim()));
 }
 
-// セレクトの色分けと「受領済 x / y 件」表示を更新
+// セレクトの色分けと「対応済 x / y 件」表示を更新
 function refreshChecklist() {
   document.querySelectorAll(".check-row select").forEach((sel) => { sel.dataset.status = sel.value; });
   refreshCheckLinks();
@@ -2151,12 +2156,12 @@ function refreshChecklist() {
   if (!sec || !box) return;
   const v = getState();
   const c = checkCounts(sec, v);
-  box.textContent = `受領済 ${c.received} / ${c.total} 件（対象外を除く）`;
-  document.getElementById("check-bar").style.width = (c.total ? Math.round((c.received / c.total) * 100) : 0) + "%";
+  box.textContent = `対応済 ${c.done} / ${c.total} 件（対象外を除く）`;
+  document.getElementById("check-bar").style.width = (c.total ? Math.round((c.done / c.total) * 100) : 0) + "%";
   sec.groups.forEach((g, gi) => {
     const node = document.querySelector(`.check-group-count[data-group="${gi}"]`);
     const gc = checkCounts(sec, v, g.items);
-    if (node) node.textContent = `${gc.received} / ${gc.total}`;
+    if (node) node.textContent = `${gc.done} / ${gc.total}`;
   });
 }
 
@@ -2679,7 +2684,7 @@ function checkToMd(sec) {
   let body = "";
   if (checkTouched(sec, v)) {
     const c = checkCounts(sec, v);
-    body += `受領済 ${c.received} / ${c.total} 件（対象外を除く）\n\n`;
+    body += `対応済 ${c.done} / ${c.total} 件（対象外を除く）\n\n`;
     sec.groups.forEach((g) => {
       body += `### ${g.title}\n\n| 項目 | 状況 | 期限 |\n| --- | --- | --- |\n`;
       let locs = "";
@@ -2879,7 +2884,7 @@ function checkToHtml(sec) {
   let body = "";
   if (checkTouched(sec, v)) {
     const c = checkCounts(sec, v);
-    body += `<p>受領済 ${c.received} / ${c.total} 件（対象外を除く）</p>`;
+    body += `<p>対応済 ${c.done} / ${c.total} 件（対象外を除く）</p>`;
     sec.groups.forEach((g) => {
       body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>期限</th><th>格納場所・備考</th></tr>`;
       g.items.forEach((it) => {
@@ -3018,7 +3023,7 @@ function previewTeam(sec) {
 function previewCheck(sec) {
   const v = getState();
   const c = checkCounts(sec, v);
-  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}（受領済 ${c.received} / ${c.total}）</div></div>`;
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}（対応済 ${c.done} / ${c.total}）</div></div>`;
   sec.groups.forEach((g) => {
     h += `<div class="p-group"><div class="gt">${esc(g.title)}</div>`;
     g.items.forEach((it) => {
