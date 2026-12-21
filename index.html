@@ -184,6 +184,52 @@
     line-height: 1.5;
   }
 
+  /* ===== 構築体制（役割 × 先方 / 自社） ===== */
+  .team-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .team-head { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .team-role { font-size: 13px; font-weight: 600; }
+  .team-role small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .team-grid input, .check-row input, .check-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+
+  /* ===== 必要情報チェック ===== */
+  .check-summary { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  .check-group-title { font-size: 13px; font-weight: 700; margin: 18px 0 4px; }
+  .check-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) 104px minmax(0, 1fr);
+    gap: 8px 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .check-label { font-size: 13px; }
+  .check-row select[data-status="依頼中"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .check-row select[data-status="受領済"] { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .check-row select[data-status="対象外"] { background: #f1f5f9; color: #64748b; }
+  .check-block { margin-bottom: 16px; }
+
+  @media (max-width: 640px) {
+    .team-grid { grid-template-columns: 1fr 1fr; }
+    .team-grid .team-head { display: none; }
+    .team-role { grid-column: 1 / -1; margin-top: 6px; }
+    .check-row { grid-template-columns: 1fr 1fr; }
+    .check-label { grid-column: 1 / -1; }
+  }
+
   /* ===== 繰り返し追加リスト（ダッシュボード / キーカラー） ===== */
   .list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
   .list-card {
@@ -424,6 +470,7 @@
     #doc table { border-collapse: collapse; width: 100%; margin: 10px 0; }
     #doc th, #doc td { border: 1px solid #999; padding: 5px 8px; text-align: left; }
     #doc th { background: #eee; width: 30%; }
+    #doc table.grid th { width: auto; }
     #doc .qa-item { margin: 8px 0; page-break-inside: avoid; }
     #doc .q-text { font-weight: 700; }
     #doc .a-text { margin: 2px 0 0 16px; white-space: pre-wrap; }
@@ -558,6 +605,7 @@ const COMPANY = [
 const SECTIONS = [
   {
     id: "purpose",
+    no: 0, // 設問キー s0_* 用の固定番号（並び順を変えても変えない）
     title: "目的・背景",
     items: [
       { type: "qa", q: "このプロジェクトの目的・実現したいこと（成功の定義）" },
@@ -567,6 +615,7 @@ const SECTIONS = [
   },
   {
     id: "users",
+    no: 1, // 設問キー s1_* 用の固定番号（並び順を変えても変えない）
     title: "利用者・環境",
     items: [
       { type: "qa", q: "誰が見るか（役割・人数。利用者ごとの関心の違いも）" },
@@ -576,6 +625,7 @@ const SECTIONS = [
   },
   {
     id: "data",
+    no: 2, // 設問キー s2_* 用の固定番号（並び順を変えても変えない）
     title: "データ",
     note: "使用するデータを1件ずつ追加してください（POS・会計・奉行・kintone 等）。複数CSVのマージかDB直結かで難易度が大きく変わります。",
     kind: "list",
@@ -597,6 +647,7 @@ const SECTIONS = [
   },
   {
     id: "dashboard",
+    no: 3, // 設問キー s3_* 用の固定番号（並び順を変えても変えない）
     title: "ダッシュボード内容",
     note: "作成するダッシュボードを1枚ずつ追加してください。各画面の名前・目的・内容・指標を整理します。",
     kind: "list",
@@ -614,6 +665,7 @@ const SECTIONS = [
   },
   {
     id: "design",
+    no: 4, // 設問キー s4_* 用の固定番号（並び順を変えても変えない）
     title: "ダッシュボードデザイン",
     kind: "design",
     list: {
@@ -632,6 +684,7 @@ const SECTIONS = [
   },
   {
     id: "security",
+    no: 5, // 設問キー s5_* 用の固定番号（並び順を変えても変えない）
     title: "権限・運用",
     items: [
       { type: "qa", q: "利用者ごとに見られるデータ範囲を制限するか（行レベルセキュリティ RLS の要否）" },
@@ -642,6 +695,7 @@ const SECTIONS = [
   },
   {
     id: "schedule",
+    no: 6, // 設問キー s6_* 用の固定番号（並び順を変えても変えない）
     title: "スケジュール・予算",
     items: [
       { type: "qa", q: "希望の公開時期・締め切り（決算 / 会議 等の事情）と主要マイルストーン" },
@@ -651,7 +705,74 @@ const SECTIONS = [
     ],
   },
   {
+    id: "team",
+    no: 8,
+    title: "構築体制",
+    kind: "team",
+    note: "役割ごとに先方・自社の担当者（氏名・部署）を記入してください。未定の役割は空欄で構いません。兼任の場合は同じ方を記入してください。",
+    roles: [
+      { key: "owner",    label: "プロジェクト責任者", desc: "全体の進行・最終判断" },
+      { key: "approver", label: "承認者",             desc: "要件・成果物の承認" },
+      { key: "business", label: "業務担当",           desc: "要件の確認・指標の定義" },
+      { key: "data",     label: "データ担当",         desc: "データ抽出・システム接続" },
+      { key: "admin",    label: "Tableau管理者",      desc: "サイト・ユーザー・権限の管理" },
+      { key: "dev",      label: "ダッシュボード開発", desc: "設計・構築" },
+      { key: "tester",   label: "テスト・受入担当",   desc: "数値の検証・受入確認" },
+      { key: "ops",      label: "運用・保守担当",     desc: "公開後の更新・問い合わせ対応" },
+    ],
+    items: [
+      { type: "qa", q: "会議体・定例（頻度・参加者）と連絡手段（Teams / Slack / メール 等）" },
+    ],
+  },
+  {
+    id: "checklist",
+    no: 9,
+    title: "必要情報チェック",
+    kind: "check",
+    note: "構築を始めるまでに必要な資料・情報です。状況を選び、担当者や期限を備考に記入してください。",
+    groups: [
+      {
+        title: "データ",
+        items: [
+          { key: "data_sample", label: "サンプルデータ（直近数か月分・実データに近いもの）" },
+          { key: "data_def",    label: "データ定義書・項目の説明（列名の意味・コード値）" },
+          { key: "data_master", label: "マスタデータ（店舗・商品・顧客・組織 等）" },
+          { key: "data_access", label: "データの取得方法・接続情報（アカウント / 共有フォルダ権限）" },
+          { key: "data_logic",  label: "既存の集計表・帳票と、指標の計算ルール" },
+        ],
+      },
+      {
+        title: "環境・アカウント",
+        items: [
+          { key: "env_license", label: "Tableauライセンスの手配（Creator / Viewer 等）" },
+          { key: "env_site",    label: "Tableau Cloud / Server のサイト・プロジェクトへのアクセス権" },
+          { key: "env_network", label: "社内ネットワーク・VPN・Tableau Bridge の要否と接続確認" },
+          { key: "env_users",   label: "利用者一覧と閲覧権限の割り当て（RLS 用の権限表）" },
+        ],
+      },
+      {
+        title: "要件・デザイン",
+        items: [
+          { key: "req_current", label: "現在使っているレポート・資料のサンプル" },
+          { key: "req_kpi",     label: "KPI・目標値（予算・計画値）のデータ" },
+          { key: "req_design",  label: "ロゴ・カラー・フォントなどのデザイン素材" },
+        ],
+      },
+      {
+        title: "契約・進め方",
+        items: [
+          { key: "rule_nda",    label: "秘密保持契約（NDA）・個人情報の取り扱いルール" },
+          { key: "rule_review", label: "レビュー・承認の進め方（確認者・回数・期限）" },
+        ],
+      },
+    ],
+    items: [
+      { type: "qa", q: "その他の必要な資料・補足" },
+    ],
+  },
+  {
     id: "memo",
+    no: 7, // 設問キー s7_* 用の固定番号（並び順を変えても変えない）
     title: "メモ",
     note: "ヒアリングで見えた懸念を記録。提案・見積もりの前提に反映する（自社内メモ）。",
     items: [
@@ -791,6 +912,7 @@ function onEdit() {
   refreshStatus();
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(persistDraft, 600);
+  refreshChecklist();
   schedulePreview();
   renderProgress();
 }
@@ -947,6 +1069,8 @@ const ICONS = {
   palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
   eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+  "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
 };
 
 const PANEL_ICONS = {
@@ -959,6 +1083,8 @@ const PANEL_ICONS = {
   design: "palette",
   security: "shield",
   schedule: "calendar",
+  team: "network",
+  checklist: "list-checks",
   memo: "clipboard",
 };
 
@@ -973,6 +1099,8 @@ const TAB_LABELS = {
   design: "デザイン",
   security: "権限",
   schedule: "日程",
+  team: "体制",
+  checklist: "必要情報",
   memo: "メモ",
 };
 
@@ -1128,8 +1256,96 @@ function loadFormData(data) {
   });
   applyState(data);
   refreshColorHexes();
+  refreshChecklist();
   updatePreview();
   renderProgress();
+}
+
+/* ============================================================
+   構築体制（役割ごとに先方 / 自社の担当者）
+   data-key は team_${role}_client / team_${role}_vendor
+   ============================================================ */
+const TEAM_SIDES = [
+  { key: "client", label: "先方" },
+  { key: "vendor", label: "自社" },
+];
+function teamKey(role, side) { return `team_${role}_${side}`; }
+
+function buildTeamGrid(sec) {
+  const grid = el("div", { class: "team-grid" });
+  grid.append(el("div", { class: "team-head" }, "役割"));
+  TEAM_SIDES.forEach((sd) => grid.append(el("div", { class: "team-head" }, `${sd.label}（氏名・部署）`)));
+  sec.roles.forEach((r) => {
+    const role = el("div", { class: "team-role" }, r.label);
+    role.append(el("small", {}, r.desc));
+    grid.append(role);
+    TEAM_SIDES.forEach((sd) => {
+      grid.append(el("input", {
+        type: "text",
+        dataset: { key: teamKey(r.key, sd.key) },
+        placeholder: `${sd.label}：氏名・部署`,
+        "aria-label": `${r.label}（${sd.label}）`,
+      }));
+    });
+  });
+  return grid;
+}
+
+/* ============================================================
+   必要情報チェック（状況 ＋ 備考）
+   data-key は chk_${item}_status / chk_${item}_note
+   ============================================================ */
+const CHECK_STATUSES = ["依頼中", "受領済", "対象外"]; // 未選択（空）は「未確認」
+const CHECK_UNSET = "未確認";
+function checkKey(item, field) { return `chk_${item}_${field}`; }
+function checkItems(sec) { return sec.groups.flatMap((g) => g.items); }
+
+function buildChecklist(sec) {
+  const wrap = el("div", { class: "check-block" });
+  wrap.append(el("div", { class: "check-summary", id: "check-summary" }));
+  sec.groups.forEach((g) => {
+    wrap.append(el("div", { class: "check-group-title" }, g.title));
+    g.items.forEach((it) => {
+      const row = el("div", { class: "check-row" });
+      row.append(el("div", { class: "check-label" }, it.label));
+      const select = el("select", { dataset: { key: checkKey(it.key, "status") }, "aria-label": `${it.label}の状況` });
+      select.append(el("option", { value: "" }, CHECK_UNSET));
+      CHECK_STATUSES.forEach((st) => select.append(el("option", { value: st }, st)));
+      row.append(select);
+      row.append(el("input", {
+        type: "text",
+        dataset: { key: checkKey(it.key, "note") },
+        placeholder: "備考（担当・期限 等）",
+        "aria-label": `${it.label}の備考`,
+      }));
+      wrap.append(row);
+    });
+  });
+  return wrap;
+}
+
+// 受領済の件数（対象外を除く）
+function checkCounts(sec, v) {
+  const items = checkItems(sec);
+  const statuses = items.map((it) => (v[checkKey(it.key, "status")] || "").trim());
+  const total = statuses.filter((st) => st !== "対象外").length;
+  const received = statuses.filter((st) => st === "受領済").length;
+  return { total, received };
+}
+
+function checkTouched(sec, v) {
+  return checkItems(sec).some((it) =>
+    (v[checkKey(it.key, "status")] || "").trim() || (v[checkKey(it.key, "note")] || "").trim());
+}
+
+// セレクトの色分けと「受領済 x / y 件」表示を更新
+function refreshChecklist() {
+  document.querySelectorAll(".check-row select").forEach((sel) => { sel.dataset.status = sel.value; });
+  const sec = SECTIONS.find((x) => x.kind === "check");
+  const box = document.getElementById("check-summary");
+  if (!sec || !box) return;
+  const c = checkCounts(sec, getState());
+  box.textContent = `受領済 ${c.received} / ${c.total} 件（対象外を除く）`;
 }
 
 let TAB_ORDER = [];
@@ -1174,13 +1390,16 @@ function renderAll() {
       p.append(addBtn);
     }
 
+    if (sec.kind === "team") p.append(buildTeamGrid(sec));
+    if (sec.kind === "check") p.append(buildChecklist(sec));
+
     // 通常の設問（design セクションはリストの下に続く）
     if (sec.items) {
       sec.items.forEach((it, ii) => {
         const wrap = el("div", { class: "qa" });
         wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
         wrap.append(el("textarea", {
-          dataset: { key: qaKey(si, ii) },
+          dataset: { key: qaKey(sec.no, ii) },
           placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
         }));
         p.append(wrap);
@@ -1266,11 +1485,13 @@ function generateMarkdown() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { md += listToMd(sec, si); return; }
     if (sec.kind === "design") { md += designToMd(sec, si); return; }
-    const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
+    if (sec.kind === "team") { md += teamToMd(sec); return; }
+    if (sec.kind === "check") { md += checkToMd(sec); return; }
+    const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
     if (!filled.length) return;
     md += `## ${sec.title}\n\n`;
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(si, ii));
+      const ans = has(qaKey(sec.no, ii));
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
       md += `- **${label}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
@@ -1309,7 +1530,7 @@ function listToMd(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = one(qaKey(si, ii));
+      const ans = one(qaKey(sec.no, ii));
       if (ans) body += `- **${it.q}**\n  - ${ans}\n`;
     });
   }
@@ -1333,12 +1554,62 @@ function designToMd(sec, si) {
   if (colors) body += "### キーカラー\n\n" + colors + "\n";
 
   sec.items.forEach((it, ii) => {
-    const ans = has(qaKey(si, ii));
+    const ans = has(qaKey(sec.no, ii));
     if (!ans) return;
     body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
   });
 
   return body ? "## ダッシュボードデザイン\n\n" + body + "\n" : "";
+}
+
+// 末尾の自由記述設問 → Markdown（体制・チェック共通）
+function itemsToMd(sec, v) {
+  let body = "";
+  (sec.items || []).forEach((it, ii) => {
+    const ans = (v[qaKey(sec.no, ii)] || "").trim();
+    if (ans) body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
+  });
+  return body;
+}
+
+// Markdown の表セル用（改行・パイプを無害化）
+function mdCell(s) {
+  return String(s).trim().replace(/\n/g, " ").replace(/\|/g, "/");
+}
+
+function teamToMd(sec) {
+  const v = getState();
+  const rows = sec.roles.filter((r) => TEAM_SIDES.some((sd) => (v[teamKey(r.key, sd.key)] || "").trim()));
+  let body = "";
+  if (rows.length) {
+    body += "| 役割 | 先方 | 自社 |\n| --- | --- | --- |\n";
+    rows.forEach((r) => {
+      body += `| ${r.label} | ${mdCell(v[teamKey(r.key, "client")] || "") || "—"} | ${mdCell(v[teamKey(r.key, "vendor")] || "") || "—"} |\n`;
+    });
+    body += "\n";
+  }
+  body += itemsToMd(sec, v);
+  return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
+}
+
+// チェックは1件でも記入があれば全項目を出す（未確認の項目を一覧で残すため）
+function checkToMd(sec) {
+  const v = getState();
+  let body = "";
+  if (checkTouched(sec, v)) {
+    const c = checkCounts(sec, v);
+    body += `受領済 ${c.received} / ${c.total} 件（対象外を除く）\n\n`;
+    sec.groups.forEach((g) => {
+      body += `### ${g.title}\n\n| 項目 | 状況 | 備考 |\n| --- | --- | --- |\n`;
+      g.items.forEach((it) => {
+        const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
+        body += `| ${it.label} | ${st} | ${mdCell(v[checkKey(it.key, "note")] || "")} |\n`;
+      });
+      body += "\n";
+    });
+  }
+  body += itemsToMd(sec, v);
+  return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
 }
 
 function fileBaseName() {
@@ -1394,11 +1665,13 @@ function buildDocHtml() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { h += listToHtml(sec, si); return; }
     if (sec.kind === "design") { h += designToHtml(sec, si); return; }
-    const filled = sec.items.filter((it, ii) => has(qaKey(si, ii)));
+    if (sec.kind === "team") { h += teamToHtml(sec); return; }
+    if (sec.kind === "check") { h += checkToHtml(sec); return; }
+    const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
     if (!filled.length) return;
     h += `<h2>${esc(sec.title)}</h2>`;
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(si, ii));
+      const ans = has(qaKey(sec.no, ii));
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
       h += `<div class="qa-item"><div class="q-text">${esc(label)}</div><div class="a-text">${esc(ans)}</div></div>`;
@@ -1428,7 +1701,7 @@ function listToHtml(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(si, ii));
+      const ans = has(qaKey(sec.no, ii));
       if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
     });
   }
@@ -1451,12 +1724,56 @@ function designToHtml(sec, si) {
   if (swatches) body += `<h3>キーカラー</h3>${swatches}`;
 
   sec.items.forEach((it, ii) => {
-    const ans = has(qaKey(si, ii));
+    const ans = has(qaKey(sec.no, ii));
     if (!ans) return;
     body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
   });
 
   return body ? `<h2>ダッシュボードデザイン</h2>${body}` : "";
+}
+
+function itemsToHtml(sec, v) {
+  let body = "";
+  (sec.items || []).forEach((it, ii) => {
+    const ans = (v[qaKey(sec.no, ii)] || "").trim();
+    if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
+  });
+  return body;
+}
+
+function teamToHtml(sec) {
+  const v = getState();
+  const val = (r, side) => (v[teamKey(r.key, side)] || "").trim();
+  const rows = sec.roles.filter((r) => TEAM_SIDES.some((sd) => val(r, sd.key)));
+  let body = "";
+  if (rows.length) {
+    body += `<table class="grid"><tr><th>役割</th><th>先方</th><th>自社</th></tr>`;
+    rows.forEach((r) => {
+      body += `<tr><td>${esc(r.label)}</td><td>${esc(val(r, "client") || "—")}</td><td>${esc(val(r, "vendor") || "—")}</td></tr>`;
+    });
+    body += "</table>";
+  }
+  body += itemsToHtml(sec, v);
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
+}
+
+function checkToHtml(sec) {
+  const v = getState();
+  let body = "";
+  if (checkTouched(sec, v)) {
+    const c = checkCounts(sec, v);
+    body += `<p>受領済 ${c.received} / ${c.total} 件（対象外を除く）</p>`;
+    sec.groups.forEach((g) => {
+      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>項目</th><th>状況</th><th>備考</th></tr>`;
+      g.items.forEach((it) => {
+        const st = (v[checkKey(it.key, "status")] || "").trim() || CHECK_UNSET;
+        body += `<tr><td>${esc(it.label)}</td><td>${esc(st)}</td><td>${esc((v[checkKey(it.key, "note")] || "").trim())}</td></tr>`;
+      });
+      body += "</table>";
+    });
+  }
+  body += itemsToHtml(sec, v);
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
 }
 
 function exportPdf() {
@@ -1488,9 +1805,11 @@ function buildPreviewHtml() {
   SECTIONS.forEach((sec, si) => {
     if (sec.kind === "list") { h += listToPreview(sec, si); return; }
     if (sec.kind === "design") { h += previewDesign(sec, si); return; }
+    if (sec.kind === "team") { h += previewTeam(sec); return; }
+    if (sec.kind === "check") { h += previewCheck(sec); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
-      h += prow(it.type === "memo" ? it.label : it.q, oneline(qaKey(si, ii)));
+      h += prow(it.type === "memo" ? it.label : it.q, oneline(qaKey(sec.no, ii)));
     });
     h += `</div></div>`;
   });
@@ -1518,7 +1837,7 @@ function listToPreview(sec, si) {
   if (sec.items) {
     let items = "";
     sec.items.forEach((it, ii) => {
-      const val = one(qaKey(si, ii));
+      const val = one(qaKey(sec.no, ii));
       items += `<div class="p-row"><div class="k">${esc(it.type === "memo" ? it.label : it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
     });
     if (items) h += `<div class="p-group">${items}</div>`;
@@ -1540,10 +1859,49 @@ function previewDesign(sec, si) {
   }
   h += `<div class="p-row"><div class="k">キーカラー</div><div class="v${colors ? "" : " empty"}" style="text-align:right;">${colors || "—"}</div></div>`;
   sec.items.forEach((it, ii) => {
-    const val = one(qaKey(si, ii));
+    const val = one(qaKey(sec.no, ii));
     h += `<div class="p-row"><div class="k">${esc(it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
   });
   return h + `</div></div>`;
+}
+
+function previewRow(label, val) {
+  return `<div class="p-row"><div class="k">${esc(label)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
+}
+
+function previewItems(sec, v) {
+  return (sec.items || []).map((it, ii) => previewRow(it.q, (v[qaKey(sec.no, ii)] || "").trim().replace(/\n/g, " "))).join("");
+}
+
+function previewTeam(sec) {
+  const v = getState();
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
+  sec.roles.forEach((r) => {
+    const parts = TEAM_SIDES
+      .map((sd) => [sd.label, (v[teamKey(r.key, sd.key)] || "").trim()])
+      .filter(([, val]) => val)
+      .map(([label, val]) => `${label}：${val}`);
+    h += previewRow(r.label, parts.join(" / "));
+  });
+  return h + previewItems(sec, v) + `</div></div>`;
+}
+
+function previewCheck(sec) {
+  const v = getState();
+  const c = checkCounts(sec, v);
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}（受領済 ${c.received} / ${c.total}）</div></div>`;
+  sec.groups.forEach((g) => {
+    h += `<div class="p-group"><div class="gt">${esc(g.title)}</div>`;
+    g.items.forEach((it) => {
+      const st = (v[checkKey(it.key, "status")] || "").trim();
+      const note = (v[checkKey(it.key, "note")] || "").trim();
+      h += previewRow(it.label, [st, note].filter(Boolean).join("："));
+    });
+    h += `</div>`;
+  });
+  const items = previewItems(sec, v);
+  if (items) h += `<div class="p-group">${items}</div>`;
+  return h + `</div>`;
 }
 
 let previewTimer = null;
