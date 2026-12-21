@@ -217,6 +217,33 @@
     background: #fff;
   }
 
+  /* ===== スケジュール（マイルストーン × 日付） ===== */
+  .sched-list { margin: 4px 0 8px; }
+  .sched-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .sched-head-row { padding: 0 0 8px; border-top: none; }
+  .sched-head { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .sched-label { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .sched-label small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .sched-row input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #fff;
+  }
+  .sched-note-cell { display: flex; align-items: center; gap: 6px; }
+  #list-mx { display: block; margin: 0; }
+  #list-mx + .list-add { margin: 12px 0 20px; }
+
   /* ===== 必要情報チェック ===== */
   .check-summary {
     background: #f8fafc;
@@ -275,6 +302,10 @@
     .team-role { grid-column: 1 / -1; }
     .team-list > .team-row:nth-child(2) { border-top: none; }
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
+    .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .sched-head-row { display: none; }
+    .sched-label { grid-column: 1 / -1; }
+    .sched-custom > input:first-child { grid-column: 1 / -1; }
   }
 
   /* ===== 繰り返し追加リスト（ダッシュボード / キーカラー） ===== */
@@ -738,6 +769,7 @@ const SECTIONS = [
     kind: "design",
     list: {
       prefix: "color",
+      minCount: 0,
       itemLabel: "キーカラー",
       addLabel: "キーカラーを追加",
       fields: [
@@ -764,12 +796,43 @@ const SECTIONS = [
   {
     id: "schedule",
     no: 6, // 設問キー s6_* 用の固定番号（並び順を変えても変えない）
-    title: "スケジュール・予算",
+    title: "スケジュール",
+    kind: "schedule",
+    note: "主なマイルストーンの日付を入力してください。未定のものは空欄、目安の場合は補足に「目安」と書いてください。足りない項目は「マイルストーンを追加」で増やせます。",
+    milestones: [
+      { key: "kickoff",      label: "キックオフ",             desc: "体制・進め方の確認" },
+      { key: "data",         label: "データ・資料の受領",     desc: "必要情報チェックの資料がそろう日" },
+      { key: "requirements", label: "要件・画面イメージの確定", desc: "ダッシュボードの内容・デザインの合意" },
+      { key: "prototype",    label: "初回レビュー",           desc: "プロトタイプの確認" },
+      { key: "test",         label: "テスト・受入確認",       desc: "数値の検証・修正" },
+      { key: "release",      label: "本番公開",               desc: "希望の公開日" },
+      { key: "deadline",     label: "期限・締め切り",         desc: "決算・会議など、遅らせられない日" },
+    ],
+    list: {
+      prefix: "mx",
+      layout: "row",
+      minCount: 0,
+      itemLabel: "マイルストーン",
+      addLabel: "マイルストーンを追加",
+      fields: [
+        { key: "name", label: "マイルストーン名", kind: "text" },
+        { key: "date", label: "日付", kind: "date" },
+        { key: "note", label: "補足", kind: "text" },
+      ],
+    },
     items: [
-      { type: "qa", q: "希望の公開時期・締め切り（決算 / 会議 等の事情）と主要マイルストーン" },
+      { type: "qa", q: "スケジュールの補足（締め切りの事情・繁忙期・社内イベント 等）" },
       { type: "qa", q: "クライアント側の窓口・データ提供担当（連絡レスポンスの速さも）" },
-      { type: "qa", q: "想定予算・費用感（初期構築 + 月額保守 + ライセンス）と契約形態" },
-      { type: "qa", q: "Tableauライセンス費用の負担はどちらか" },
+    ],
+  },
+  {
+    id: "budget",
+    no: 10,
+    title: "予算・契約",
+    items: [
+      { type: "qa", key: "s6_2", q: "想定予算・費用感（初期構築 + 月額保守 + ライセンス）と契約形態" },
+      { type: "qa", key: "s6_3", q: "Tableauライセンス費用の負担はどちらか" },
+      { type: "qa", q: "見積もりの提出期限・発注（契約）の予定時期と社内の承認の流れ" },
     ],
   },
   {
@@ -840,6 +903,8 @@ const LEGACY_KEY = "tableau-hearing-sheet-v1";      // 旧バージョンの単�
    キー生成・状態取得
    ============================================================ */
 function qaKey(si, ii) { return `s${si}_${ii}`; }
+// 設問の保存キー。別タブへ移した設問は item.key で元のキーを保つ
+function itemKey(sec, it, ii) { return it.key || qaKey(sec.no, ii); }
 
 function getState() {
   const state = {};
@@ -1118,6 +1183,7 @@ const ICONS = {
   eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   network: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   "list-checks": '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
 };
@@ -1132,6 +1198,7 @@ const PANEL_ICONS = {
   design: "palette",
   security: "shield",
   schedule: "calendar",
+  budget: "wallet",
   checklist: "list-checks",
   memo: "clipboard",
 };
@@ -1147,6 +1214,7 @@ const TAB_LABELS = {
   design: "デザイン",
   security: "権限",
   schedule: "日程",
+  budget: "予算",
   checklist: "必要情報",
   memo: "メモ",
 };
@@ -1197,6 +1265,7 @@ function sectionByListPrefix(prefix) {
 }
 
 function buildCard(list, idx) {
+  if (list.layout === "row") return buildListRow(list, idx);
   const card = el("div", { class: "list-card" });
   const head = el("div", { class: "list-card-head" });
   head.append(el("span", { class: "list-card-title" }, `${list.itemLabel} ${idx + 1}`));
@@ -1297,7 +1366,8 @@ function loadFormData(data) {
   SECTIONS.forEach((sec) => {
     if (!sec.list) return;
     let count = deriveCount(data, sec.list.prefix);
-    if (count === 0 && sec.list.prefix !== "color") count = 1; // カラー以外は最低1件表示
+    const min = sec.list.minCount ?? 1; // 既定は最低1件表示（キーカラー・追加マイルストーンは0件から）
+    if (count < min) count = min;
     listCounts[sec.list.prefix] = count;
     renderListCards(sec);
   });
@@ -1332,7 +1402,7 @@ function buildQaItems(sec) {
   (sec.items || []).forEach((it, ii) => {
     const wrap = el("div", { class: "qa" });
     wrap.append(el("div", { class: "q" }, it.q));
-    wrap.append(el("textarea", { dataset: { key: qaKey(sec.no, ii) }, placeholder: "回答を入力…" }));
+    wrap.append(el("textarea", { dataset: { key: itemKey(sec, it, ii) }, placeholder: "回答を入力…" }));
     frag.append(wrap);
   });
   return frag;
@@ -1521,6 +1591,111 @@ function refreshChecklist() {
   });
 }
 
+/* ============================================================
+   スケジュール（固定マイルストーン ＋ 追加行）
+   固定: ms_${key}_date / ms_${key}_note、追加: mx${n}_name / _date / _note
+   ============================================================ */
+function msKey(key, field) { return `ms_${key}_${field}`; }
+
+function buildMilestones(sec) {
+  const wrap = el("div", { class: "sched-list" });
+  const head = el("div", { class: "sched-row sched-head-row" });
+  ["マイルストーン", "日付", "補足（担当・前提 等）"].forEach((t) => head.append(el("div", { class: "sched-head" }, t)));
+  wrap.append(head);
+  sec.milestones.forEach((m) => {
+    const row = el("div", { class: "sched-row" });
+    const label = el("div", { class: "sched-label" }, m.label);
+    label.append(el("small", {}, m.desc));
+    row.append(label);
+    row.append(el("input", { type: "date", dataset: { key: msKey(m.key, "date") }, "aria-label": `${m.label}の日付` }));
+    row.append(el("input", { type: "text", dataset: { key: msKey(m.key, "note") }, placeholder: "補足", "aria-label": `${m.label}の補足` }));
+    wrap.append(row);
+  });
+  return wrap;
+}
+
+// 追加マイルストーン1行（名前・日付・補足・削除）
+function buildListRow(list, idx) {
+  const row = el("div", { class: "sched-row sched-custom" });
+  const key = (f) => `${list.prefix}${idx}_${f}`;
+  row.append(el("input", { type: "text", dataset: { key: key("name") }, placeholder: "マイルストーン名", "aria-label": `${list.itemLabel} ${idx + 1} の名前` }));
+  row.append(el("input", { type: "date", dataset: { key: key("date") }, "aria-label": `${list.itemLabel} ${idx + 1} の日付` }));
+  const last = el("div", { class: "sched-note-cell" });
+  last.append(el("input", { type: "text", dataset: { key: key("note") }, placeholder: "補足", "aria-label": `${list.itemLabel} ${idx + 1} の補足` }));
+  const del = el("button", { class: "list-del", type: "button", title: "削除" });
+  del.append(makeIcon("trash"));
+  del.addEventListener("click", () => removeListItem(list.prefix, idx));
+  last.append(del);
+  row.append(last);
+  return row;
+}
+
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+// 2027-03-31 → 2027/03/31（水）
+function formatDateJa(iso) {
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return `${m[1]}/${m[2]}/${m[3]}（${WEEKDAYS[d.getDay()]}）`;
+}
+
+// 記入のあるマイルストーン（固定は日付か補足、追加は名前・日付・補足のどれか）を日付順に。日付なしは末尾
+function scheduleRows(sec, v) {
+  const t = (k) => (v[k] || "").trim();
+  const rows = sec.milestones
+    .map((m) => ({ name: m.label, date: t(msKey(m.key, "date")), note: t(msKey(m.key, "note")) }))
+    .filter((r) => r.date || r.note);
+  const n = listCounts[sec.list.prefix] || 0;
+  for (let i = 0; i < n; i++) {
+    const k = (f) => t(`${sec.list.prefix}${i}_${f}`);
+    if (!k("name") && !k("date") && !k("note")) continue;
+    rows.push({ name: k("name") || `${sec.list.itemLabel} ${i + 1}`, date: k("date"), note: k("note") });
+  }
+  return rows.sort((a, b) => (a.date && b.date ? a.date.localeCompare(b.date) : a.date ? -1 : b.date ? 1 : 0));
+}
+
+function scheduleToMd(sec) {
+  const v = getState();
+  const rows = scheduleRows(sec, v);
+  let body = "";
+  if (rows.length) {
+    body += "| マイルストーン | 日付 | 補足 |\n| --- | --- | --- |\n";
+    rows.forEach((r) => (body += `| ${mdCell(r.name)} | ${formatDateJa(r.date) || "未定"} | ${mdCell(r.note)} |\n`));
+    body += "\n";
+  }
+  body += itemsToMd(sec, v);
+  return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
+}
+
+function scheduleToHtml(sec) {
+  const v = getState();
+  const rows = scheduleRows(sec, v);
+  let body = "";
+  if (rows.length) {
+    body += `<table class="grid"><tr><th>マイルストーン</th><th>日付</th><th>補足</th></tr>`;
+    rows.forEach((r) => (body += `<tr><td>${esc(r.name)}</td><td>${esc(formatDateJa(r.date) || "未定")}</td><td>${esc(r.note)}</td></tr>`));
+    body += "</table>";
+  }
+  body += itemsToHtml(sec, v);
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
+}
+
+function previewSchedule(sec) {
+  const v = getState();
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
+  sec.milestones.forEach((m) => {
+    const d = formatDateJa((v[msKey(m.key, "date")] || "").trim());
+    const note = (v[msKey(m.key, "note")] || "").trim();
+    h += previewRow(m.label, [d, note].filter(Boolean).join("　"));
+  });
+  const n = listCounts[sec.list.prefix] || 0;
+  for (let i = 0; i < n; i++) {
+    const k = (f) => (v[`${sec.list.prefix}${i}_${f}`] || "").trim();
+    h += previewRow(k("name") || `${sec.list.itemLabel} ${i + 1}`, [formatDateJa(k("date")), k("note")].filter(Boolean).join("　"));
+  }
+  return h + previewItems(sec, v) + `</div></div>`;
+}
+
 let TAB_ORDER = [];
 let activeIndex = 0;
 
@@ -1552,7 +1727,9 @@ function renderAll() {
     p.append(panelHeading(PANEL_ICONS[sec.id] || "file-text", sec.title));
     if (sec.note) p.append(el("div", { class: "note" }, sec.note));
 
-    // 繰り返し追加リスト（ダッシュボード内容 / キーカラー）
+    if (sec.kind === "schedule") p.append(buildMilestones(sec));
+
+    // 繰り返し追加リスト（ダッシュボード内容 / キーカラー / 追加マイルストーン）
     if (sec.list) {
       const container = el("div", { class: "list" });
       container.id = "list-" + sec.list.prefix;
@@ -1572,7 +1749,7 @@ function renderAll() {
         const wrap = el("div", { class: "qa" });
         wrap.append(el("div", { class: "q" }, it.type === "memo" ? it.label : it.q));
         wrap.append(el("textarea", {
-          dataset: { key: qaKey(sec.no, ii) },
+          dataset: { key: itemKey(sec, it, ii) },
           placeholder: it.type === "memo" ? "メモを入力…" : "回答を入力…",
         }));
         p.append(wrap);
@@ -1662,11 +1839,12 @@ function generateMarkdown() {
     if (sec.kind === "list") { md += listToMd(sec, si); return; }
     if (sec.kind === "design") { md += designToMd(sec, si); return; }
     if (sec.kind === "check") { md += checkToMd(sec); return; }
-    const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
+    if (sec.kind === "schedule") { md += scheduleToMd(sec); return; }
+    const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
     if (!filled.length) return;
     md += `## ${sec.title}\n\n`;
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(sec.no, ii));
+      const ans = has(itemKey(sec, it, ii));
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
       md += `- **${label}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
@@ -1705,7 +1883,7 @@ function listToMd(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = one(qaKey(sec.no, ii));
+      const ans = one(itemKey(sec, it, ii));
       if (ans) body += `- **${it.q}**\n  - ${ans}\n`;
     });
   }
@@ -1729,7 +1907,7 @@ function designToMd(sec, si) {
   if (colors) body += "### キーカラー\n\n" + colors + "\n";
 
   sec.items.forEach((it, ii) => {
-    const ans = has(qaKey(sec.no, ii));
+    const ans = has(itemKey(sec, it, ii));
     if (!ans) return;
     body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
   });
@@ -1741,7 +1919,7 @@ function designToMd(sec, si) {
 function itemsToMd(sec, v) {
   let body = "";
   (sec.items || []).forEach((it, ii) => {
-    const ans = (v[qaKey(sec.no, ii)] || "").trim();
+    const ans = (v[itemKey(sec, it, ii)] || "").trim();
     if (ans) body += `- **${it.q}**\n  - ${ans.replace(/\n/g, "\n    ")}\n`;
   });
   return body;
@@ -1846,11 +2024,12 @@ function buildDocHtml() {
     if (sec.kind === "list") { h += listToHtml(sec, si); return; }
     if (sec.kind === "design") { h += designToHtml(sec, si); return; }
     if (sec.kind === "check") { h += checkToHtml(sec); return; }
-    const filled = sec.items.filter((it, ii) => has(qaKey(sec.no, ii)));
+    if (sec.kind === "schedule") { h += scheduleToHtml(sec); return; }
+    const filled = sec.items.filter((it, ii) => has(itemKey(sec, it, ii)));
     if (!filled.length) return;
     h += `<h2>${esc(sec.title)}</h2>`;
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(sec.no, ii));
+      const ans = has(itemKey(sec, it, ii));
       if (!ans) return;
       const label = it.type === "memo" ? it.label : it.q;
       h += `<div class="qa-item"><div class="q-text">${esc(label)}</div><div class="a-text">${esc(ans)}</div></div>`;
@@ -1880,7 +2059,7 @@ function listToHtml(sec, si) {
   }
   if (sec.items) {
     sec.items.forEach((it, ii) => {
-      const ans = has(qaKey(sec.no, ii));
+      const ans = has(itemKey(sec, it, ii));
       if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
     });
   }
@@ -1903,7 +2082,7 @@ function designToHtml(sec, si) {
   if (swatches) body += `<h3>キーカラー</h3>${swatches}`;
 
   sec.items.forEach((it, ii) => {
-    const ans = has(qaKey(sec.no, ii));
+    const ans = has(itemKey(sec, it, ii));
     if (!ans) return;
     body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
   });
@@ -1914,7 +2093,7 @@ function designToHtml(sec, si) {
 function itemsToHtml(sec, v) {
   let body = "";
   (sec.items || []).forEach((it, ii) => {
-    const ans = (v[qaKey(sec.no, ii)] || "").trim();
+    const ans = (v[itemKey(sec, it, ii)] || "").trim();
     if (ans) body += `<div class="qa-item"><div class="q-text">${esc(it.q)}</div><div class="a-text">${esc(ans)}</div></div>`;
   });
   return body;
@@ -1991,9 +2170,10 @@ function buildPreviewHtml() {
     if (sec.kind === "list") { h += listToPreview(sec, si); return; }
     if (sec.kind === "design") { h += previewDesign(sec, si); return; }
     if (sec.kind === "check") { h += previewCheck(sec); return; }
+    if (sec.kind === "schedule") { h += previewSchedule(sec); return; }
     h += `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
     sec.items.forEach((it, ii) => {
-      h += prow(it.type === "memo" ? it.label : it.q, oneline(qaKey(sec.no, ii)));
+      h += prow(it.type === "memo" ? it.label : it.q, oneline(itemKey(sec, it, ii)));
     });
     h += `</div></div>`;
   });
@@ -2021,7 +2201,7 @@ function listToPreview(sec, si) {
   if (sec.items) {
     let items = "";
     sec.items.forEach((it, ii) => {
-      const val = one(qaKey(sec.no, ii));
+      const val = one(itemKey(sec, it, ii));
       items += `<div class="p-row"><div class="k">${esc(it.type === "memo" ? it.label : it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
     });
     if (items) h += `<div class="p-group">${items}</div>`;
@@ -2043,7 +2223,7 @@ function previewDesign(sec, si) {
   }
   h += `<div class="p-row"><div class="k">キーカラー</div><div class="v${colors ? "" : " empty"}" style="text-align:right;">${colors || "—"}</div></div>`;
   sec.items.forEach((it, ii) => {
-    const val = one(qaKey(sec.no, ii));
+    const val = one(itemKey(sec, it, ii));
     h += `<div class="p-row"><div class="k">${esc(it.q)}</div><div class="v${val ? "" : " empty"}">${val ? esc(val) : "—"}</div></div>`;
   });
   return h + `</div></div>`;
@@ -2054,7 +2234,7 @@ function previewRow(label, val) {
 }
 
 function previewItems(sec, v) {
-  return (sec.items || []).map((it, ii) => previewRow(it.q, (v[qaKey(sec.no, ii)] || "").trim().replace(/\n/g, " "))).join("");
+  return (sec.items || []).map((it, ii) => previewRow(it.q, (v[itemKey(sec, it, ii)] || "").trim().replace(/\n/g, " "))).join("");
 }
 
 function previewTeam(sec) {
