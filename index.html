@@ -212,22 +212,35 @@
   .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
   .w-field label { font-size: 13px; color: var(--text); }
   .w-field textarea { min-height: 72px; }
-  /* 画面タイプの見本 */
-  .layout-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-  button.chip.layout-card {
-    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
-    padding: 10px; border-radius: 10px; text-align: left; background: #fff; color: var(--text);
-    white-space: normal; line-height: 1.5;
+  /* 画面タイプ：ボタン＋説明（ホバー / 開閉式の一覧） */
+  .layout-picker { position: relative; }
+  button.chip.layout-chip { position: relative; }
+  .layout-tip { display: none; }
+  @media (hover: hover) {
+    button.chip.layout-chip:hover .layout-tip,
+    button.chip.layout-chip:focus-visible .layout-tip {
+      display: flex; flex-direction: column; gap: 8px;
+      position: absolute; top: calc(100% + 8px); left: 0; z-index: 30;
+      width: 260px; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, .14);
+      text-align: left; white-space: normal; line-height: 1.5; color: var(--text); cursor: default;
+    }
+    button.chip.layout-chip.tip-right:hover .layout-tip,
+    button.chip.layout-chip.tip-right:focus-visible .layout-tip { left: auto; right: 0; }
   }
-  button.chip.layout-card:hover { border-color: var(--accent); color: var(--text); }
-  button.chip.layout-card[aria-pressed="true"] { background: #eff6ff; border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .field-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  @media (hover: none) { .field-hint { display: none; } }
+  .layout-guide { margin-top: 8px; }
+  .layout-guide summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--accent); width: fit-content; }
+  .layout-guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-top: 10px; }
+  .layout-info { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .layout-info .layout-thumb { width: 88px; flex: none; padding: 4px; }
   .layout-thumb { display: block; background: #f8fafc; border-radius: 6px; padding: 6px; }
   .layout-thumb svg { display: block; width: 100%; height: auto; }
   .layout-body { display: flex; flex-direction: column; gap: 2px; }
   .layout-name { font-size: 13px; font-weight: 700; }
   .layout-desc { font-size: 11.5px; color: #475569; }
   .layout-fit { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
-  button.chip.layout-card[aria-pressed="true"] .layout-name::before { content: "選択中 "; color: var(--accent); font-size: 11px; }
   svg.wire .a  { fill: #dbeafe; }
   svg.wire .a2 { fill: #3b82f6; }
   svg.wire .b  { fill: #fff; stroke: #cbd5e1; stroke-width: 1; }
@@ -417,9 +430,7 @@
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
     .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .card-grid { grid-template-columns: 1fr; }
-    .layout-picker { grid-template-columns: 1fr; gap: 8px; }
-    button.chip.layout-card { flex-direction: row; align-items: center; gap: 10px; padding: 8px; }
-    .layout-thumb { width: 92px; flex: none; padding: 4px; }
+    .layout-guide-grid { grid-template-columns: 1fr; }
     .card-grid .field.full input[type="text"] { max-width: none; }
     .scope-row { grid-template-columns: 1fr; gap: 10px; }
     .scope-row input.scope-note { margin-left: 32px; width: calc(100% - 32px); }
@@ -1568,25 +1579,50 @@ function layoutSvg(t, size) {
   return `<svg ${LAYOUT_SVG_BOX}${wh}>${t.svg}</svg>`;
 }
 
+// 見本1件（図・名前・説明・向いている場面）
+function buildLayoutInfo(t, cls) {
+  const box = el("span", { class: cls });
+  const thumb = el("span", { class: "layout-thumb" });
+  thumb.innerHTML = layoutSvg(t); // 固定の SVG 文字列
+  box.append(thumb);
+  const body = el("span", { class: "layout-body" });
+  body.append(el("span", { class: "layout-name" }, t.name));
+  body.append(el("span", { class: "layout-desc" }, t.desc));
+  body.append(el("span", { class: "layout-fit" }, `向いている: ${t.fit}`));
+  box.append(body);
+  return box;
+}
+
+// 選択はボタンだけ。説明はマウスを乗せたとき（またはキーボードで選んだとき）と、開閉式の見本一覧で見る
 function buildLayoutPicker(key, ariaLabel) {
+  const frag = document.createDocumentFragment();
   const wrap = el("div", { class: "choice layout-picker", role: "group", "aria-label": ariaLabel || "" });
   wrap.dataset.multi = "1";
   wrap.append(el("input", { type: "hidden", dataset: { key } }));
   LAYOUT_TYPES.forEach((t) => {
-    const card = el("button", { type: "button", class: "chip layout-card", "aria-pressed": "false" });
-    card.dataset.value = t.name;
-    const thumb = el("span", { class: "layout-thumb" });
-    thumb.innerHTML = layoutSvg(t); // 固定の SVG 文字列
-    card.append(thumb);
-    const body = el("span", { class: "layout-body" });
-    body.append(el("span", { class: "layout-name" }, t.name));
-    body.append(el("span", { class: "layout-desc" }, t.desc));
-    body.append(el("span", { class: "layout-fit" }, `向いている: ${t.fit}`));
-    card.append(body);
-    card.addEventListener("click", () => toggleChoice(wrap, t.name));
-    wrap.append(card);
+    const chip = el("button", { type: "button", class: "chip layout-chip", "aria-pressed": "false", title: "" });
+    chip.dataset.value = t.name;
+    chip.append(el("span", { class: "layout-chip-name" }, t.name));
+    chip.append(buildLayoutInfo(t, "layout-tip"));
+    chip.addEventListener("click", () => toggleChoice(wrap, t.name));
+    // 右寄りのボタンは説明を右揃えで出して、画面からはみ出さないようにする
+    chip.addEventListener("mouseenter", () => {
+      const box = wrap.getBoundingClientRect();
+      const r = chip.getBoundingClientRect();
+      chip.classList.toggle("tip-right", r.left - box.left > box.width / 2);
+    });
+    wrap.append(chip);
   });
-  return wrap;
+  frag.append(wrap);
+  frag.append(el("div", { class: "field-hint" }, "ボタンにマウスを乗せると説明が表示されます"));
+
+  const guide = el("details", { class: "layout-guide" });
+  guide.append(el("summary", {}, "各タイプの見本と説明を見る"));
+  const grid = el("div", { class: "layout-guide-grid" });
+  LAYOUT_TYPES.forEach((t) => grid.append(buildLayoutInfo(t, "layout-info")));
+  guide.append(grid);
+  frag.append(guide);
+  return frag;
 }
 
 // 出力用：選んだタイプ名に説明を添える
