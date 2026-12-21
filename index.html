@@ -284,36 +284,40 @@
   #list-mx { display: block; margin: 0; }
   #list-mx + .list-add { margin: 12px 0 20px; }
 
-  /* ===== スコープ（作業 × 担当） ===== */
+  /* ===== スコープ（自社で対応するか） ===== */
   .scope-summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
   .scope-chip {
     font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
     background: #f1f5f9; color: #475569;
   }
+  .scope-chip.is-ours { background: #dbeafe; color: #1d4ed8; }
+  .scope-group-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  button.scope-all { padding: 4px 12px; font-size: 12px; border-radius: 999px; color: var(--accent); border-color: #bfdbfe; background: #fff; }
+  button.scope-all:hover { background: #eff6ff; }
   .scope-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 116px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
     align-items: center;
-    padding: 14px 0;
+    padding: 12px 10px;
+    margin: 0 -10px;
     border-top: 1px dashed var(--border);
+    border-radius: 8px;
+    transition: background .12s;
   }
+  .scope-row.is-ours { background: #f5f9ff; }
   .check-group-title + .scope-row { border-top: none; }
-  .scope-row select, .scope-row input {
+  .scope-check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+  .scope-check input[type="checkbox"] { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .scope-row input.scope-note {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     background: #fff;
   }
-  .scope-row select { cursor: pointer; }
-  .scope-row input { font-size: 13px; }
-  .scope-row select[data-owner="自社"], .scope-chip[data-owner="自社"] { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
-  .scope-row select[data-owner="先方"], .scope-chip[data-owner="先方"] { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
-  .scope-row select[data-owner="共同"], .scope-chip[data-owner="共同"] { background: #ede9fe; color: #6d28d9; border-color: #c4b5fd; }
-  .scope-row select[data-owner="対象外"], .scope-chip[data-owner="対象外"] { background: #f1f5f9; color: #64748b; }
   .scope-block { margin-bottom: 20px; }
 
   /* ===== 必要情報チェック ===== */
@@ -376,8 +380,8 @@
     .check-row { grid-template-columns: 1fr 1fr; grid-template-areas: "label label" "status note" "loc loc"; }
     .sched-row { grid-template-columns: 1fr 1fr; gap: 10px 12px; }
     .card-grid { grid-template-columns: 1fr; }
-    .scope-row { grid-template-columns: 1fr 1.6fr; gap: 10px 12px; }
-    .scope-row .sched-label { grid-column: 1 / -1; }
+    .scope-row { grid-template-columns: 1fr; gap: 10px; }
+    .scope-row input.scope-note { margin-left: 32px; width: calc(100% - 32px); }
     .sched-head-row { display: none; }
     .sched-label { grid-column: 1 / -1; }
     .sched-custom > input:first-child { grid-column: 1 / -1; }
@@ -859,12 +863,19 @@ const SECTIONS = [
     no: 11, // 設問キー s11_* 用の固定番号
     title: "スコープ",
     kind: "scope",
-    note: "作業ごとに、どちらが対応するかを選んでください。どこまで対応するか（範囲・条件・担当者）は補足に記入します。決まっていないものは「未定」のままで構いません。",
+    note: "自社で対応する作業にチェックを入れてください。チェックのない作業は先方の対応、または対象外として扱います。どこまで対応するか（範囲・条件）は補足に記入します。グループ名の横の「すべて選択」でまとめてチェックできます。",
     groups: [
       {
-        title: "要件",
+        title: "要件定義",
         items: [
-          { key: "requirements", label: "要件定義・ヒアリング", desc: "目的・指標・画面の取りまとめ" },
+          { key: "req_hearing", label: "現状業務・課題のヒアリング",     desc: "今の集計方法・帳票・困りごとの確認" },
+          { key: "req_kpi",     label: "目的・KPIの整理",                desc: "見たい指標・目標値・判断に使う数字" },
+          { key: "req_logic",   label: "指標の定義・計算ロジックの整理", desc: "集計条件・計算式・定義のすり合わせ" },
+          { key: "req_users",   label: "利用者・閲覧範囲の整理",         desc: "誰が・どの粒度で・どこまで見るか" },
+          { key: "req_data",    label: "データ要件の整理",               desc: "必要なデータ・項目・期間・粒度の確認" },
+          { key: "req_screen",  label: "画面要件の整理",                 desc: "必要な画面・グラフ・フィルター・操作" },
+          { key: "req_mock",    label: "画面イメージ（ワイヤーフレーム）の作成", desc: "手書き・PowerPoint 等での画面案" },
+          { key: "requirements", label: "要件定義書の作成・合意",        desc: "ドキュメント化と先方の承認" },
         ],
       },
       {
@@ -1555,8 +1566,21 @@ function migrateLegacy(data) {
   const d = { ...data };
   const append = (key, line) => { d[key] = [(d[key] || "").trim(), line].filter(Boolean).join("\n"); };
   const SRC_LABELS = { format: "提供形式・文字コード", location: "置き場所・アクセス可否", update: "更新頻度・前処理・運用担当" };
+  // スコープ：以前の「要件定義・ヒアリング」の担当を細分化した各項目へ引き継ぐ
+  const reqOwner = String(d.scope_requirements_owner || "").trim();
+  if (reqOwner && !SCOPE_REQ_KEYS.some((k) => scopeKey(k, "owner") in d)) {
+    SCOPE_REQ_KEYS.forEach((k) => (d[scopeKey(k, "owner")] = reqOwner));
+  }
   Object.keys(d).forEach((k) => {
     const val = String(d[k] || "").trim();
+    // スコープ：以前の担当（自社 / 先方 / 共同 / 対象外）→ 自社で対応のチェック
+    const sm = k.match(/^scope_(\w+)_owner$/);
+    if (sm && val && val !== SCOPE_OURS) {
+      d[k] = val === "共同" ? SCOPE_OURS : "";
+      const nk = scopeKey(sm[1], "note");
+      d[nk] = [`${val}（以前の選択）`, String(d[nk] || "").trim()].filter(Boolean).join(" ／ ");
+      return;
+    }
     let m = k.match(/^src(\d+)_(format|location|update)$/);
     if (m) {
       if (val) append(`src${m[1]}_join`, `${SRC_LABELS[m[2]]}: ${val}`);
@@ -2048,84 +2072,109 @@ function previewSchedule(sec) {
 }
 
 /* ============================================================
-   スコープ（作業ごとの担当）
-   data-key は scope_${item}_owner / scope_${item}_note
+   スコープ（自社で対応するか）
+   data-key は scope_${item}_owner（自社で対応＝"自社"、それ以外は空）/ scope_${item}_note
+   チェックボックス自体は data-key を持たず、hidden input と同期する
    ============================================================ */
-const SCOPE_OWNERS = ["自社", "先方", "共同", "対象外"]; // 未選択（空）は「未定」
-const SCOPE_UNSET = "未定";
+const SCOPE_OURS = "自社";
+// 要件定義を細分化したときの項目（以前の「要件定義・ヒアリング」の選択を引き継ぐ先）
+const SCOPE_REQ_KEYS = ["req_hearing", "req_kpi", "req_logic", "req_users", "req_data", "req_screen", "req_mock"];
 function scopeKey(item, field) { return `scope_${item}_${field}`; }
 function scopeItems(sec) { return sec.groups.flatMap((g) => g.items); }
+function isScopeOurs(v, item) { return (v[scopeKey(item, "owner")] || "").trim() === SCOPE_OURS; }
+
+function setScopeChecked(row, checked) {
+  const hidden = row.querySelector('input[type="hidden"]');
+  const value = checked ? SCOPE_OURS : "";
+  if (hidden.value === value) return;
+  hidden.value = value;
+  hidden.dispatchEvent(new Event("input", { bubbles: true }));
+}
 
 function buildScope(sec) {
   const wrap = el("div", { class: "scope-block" });
   wrap.append(el("div", { class: "scope-summary", id: "scope-summary" }));
   sec.groups.forEach((g) => {
-    wrap.append(el("div", { class: "check-group-title" }, g.title));
+    const head = el("div", { class: "check-group-title scope-group-title" });
+    head.append(el("span", {}, g.title));
+    const all = el("button", { type: "button", class: "scope-all" }, "すべて選択");
+    head.append(all);
+    wrap.append(head);
+    const rows = [];
     g.items.forEach((it) => {
       const row = el("div", { class: "scope-row" });
-      const label = el("div", { class: "sched-label" }, it.label);
-      label.append(el("small", {}, it.desc));
+      const label = el("label", { class: "scope-check" });
+      const box = el("input", { type: "checkbox", "aria-label": `${it.label}を自社で対応` });
+      const text = el("span", { class: "sched-label" }, it.label);
+      text.append(el("small", {}, it.desc));
+      label.append(box, text);
       row.append(label);
-      const select = el("select", { dataset: { key: scopeKey(it.key, "owner") }, "aria-label": `${it.label}の担当` });
-      select.append(el("option", { value: "" }, SCOPE_UNSET));
-      SCOPE_OWNERS.forEach((o) => select.append(el("option", { value: o }, o)));
-      row.append(select);
+      row.append(el("input", { type: "hidden", dataset: { key: scopeKey(it.key, "owner") } }));
       row.append(el("input", {
         type: "text",
+        class: "scope-note",
         dataset: { key: scopeKey(it.key, "note") },
-        placeholder: "どこまで・誰が（範囲・条件・担当者）",
+        placeholder: "どこまで対応するか（範囲・条件）",
         "aria-label": `${it.label}の補足`,
       }));
+      // input で受ける（document の onEdit → refreshScope より先に保存値を更新するため）
+      box.addEventListener("input", () => setScopeChecked(row, box.checked));
+      rows.push(row);
       wrap.append(row);
+    });
+    // すべて選択済みなら一括解除
+    all.addEventListener("click", () => {
+      const allOn = rows.every((r) => r.querySelector('input[type="checkbox"]').checked);
+      rows.forEach((r) => setScopeChecked(r, !allOn));
+      refreshScope();
     });
   });
   return wrap;
 }
 
-// 担当ごとの件数
 function scopeCounts(sec, v) {
-  const counts = { [SCOPE_UNSET]: 0 };
-  SCOPE_OWNERS.forEach((o) => (counts[o] = 0));
-  scopeItems(sec).forEach((it) => {
-    const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
-    counts[o] = (counts[o] || 0) + 1;
-  });
-  return counts;
+  const items = scopeItems(sec);
+  return { ours: items.filter((it) => isScopeOurs(v, it.key)).length, total: items.length };
 }
 
 function scopeSummaryText(sec, v) {
   const c = scopeCounts(sec, v);
-  return [...SCOPE_OWNERS, SCOPE_UNSET].map((o) => `${o} ${c[o]}`).join("・");
+  return `自社で対応 ${c.ours} / ${c.total} 件`;
 }
 
 function scopeTouched(sec, v) {
   return scopeItems(sec).some((it) => ["owner", "note"].some((f) => (v[scopeKey(it.key, f)] || "").trim()));
 }
 
-// セレクトの色分けと件数表示を更新
+// チェックボックス・一括ボタン・件数表示を保存値に合わせる
 function refreshScope() {
-  document.querySelectorAll(".scope-row select").forEach((sel) => { sel.dataset.owner = sel.value; });
+  document.querySelectorAll(".scope-row").forEach((row) => {
+    const checked = row.querySelector('input[type="hidden"]').value === SCOPE_OURS;
+    row.querySelector('input[type="checkbox"]').checked = checked;
+    row.classList.toggle("is-ours", checked);
+  });
+  document.querySelectorAll(".scope-group-title").forEach((head) => {
+    const rows = [];
+    for (let n = head.nextElementSibling; n && n.classList.contains("scope-row"); n = n.nextElementSibling) rows.push(n);
+    const allOn = rows.length && rows.every((r) => r.classList.contains("is-ours"));
+    head.querySelector(".scope-all").textContent = allOn ? "すべて解除" : "すべて選択";
+  });
   const sec = SECTIONS.find((x) => x.kind === "scope");
   const box = document.getElementById("scope-summary");
   if (!sec || !box) return;
-  box.replaceChildren();
-  const c = scopeCounts(sec, getState());
-  [...SCOPE_OWNERS, SCOPE_UNSET].forEach((o) => {
-    const chip = el("span", { class: "scope-chip", dataset: { owner: o } }, `${o} ${c[o]}`);
-    box.append(chip);
-  });
+  box.replaceChildren(el("span", { class: "scope-chip is-ours" }, scopeSummaryText(sec, getState())));
 }
 
 function scopeToMd(sec) {
   const v = getState();
   let body = "";
   if (scopeTouched(sec, v)) {
-    body += `${scopeSummaryText(sec, v)}\n\n`;
+    body += `${scopeSummaryText(sec, v)}（チェックありが自社で対応）\n\n`;
     sec.groups.forEach((g) => {
-      body += `### ${g.title}\n\n| 作業 | 担当 | どこまで・誰が |\n| --- | --- | --- |\n`;
+      body += `### ${g.title}\n\n`;
       g.items.forEach((it) => {
-        const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
-        body += `| ${it.label} | ${o} | ${mdCell(v[scopeKey(it.key, "note")] || "")} |\n`;
+        const note = (v[scopeKey(it.key, "note")] || "").trim().replace(/\n/g, " ");
+        body += `- [${isScopeOurs(v, it.key) ? "x" : " "}] ${it.label}${note ? `：${note}` : ""}\n`;
       });
       body += "\n";
     });
@@ -2140,10 +2189,9 @@ function scopeToHtml(sec) {
   if (scopeTouched(sec, v)) {
     body += `<p>${esc(scopeSummaryText(sec, v))}</p>`;
     sec.groups.forEach((g) => {
-      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>作業</th><th>担当</th><th>どこまで・誰が</th></tr>`;
+      body += `<h3>${esc(g.title)}</h3><table class="grid"><tr><th>作業</th><th>自社で対応</th><th>どこまで対応するか</th></tr>`;
       g.items.forEach((it) => {
-        const o = (v[scopeKey(it.key, "owner")] || "").trim() || SCOPE_UNSET;
-        body += `<tr><td>${esc(it.label)}</td><td>${esc(o)}</td><td>${esc((v[scopeKey(it.key, "note")] || "").trim())}</td></tr>`;
+        body += `<tr><td>${esc(it.label)}</td><td>${isScopeOurs(v, it.key) ? "○" : ""}</td><td>${esc((v[scopeKey(it.key, "note")] || "").trim())}</td></tr>`;
       });
       body += "</table>";
     });
@@ -2154,13 +2202,12 @@ function scopeToHtml(sec) {
 
 function previewScope(sec) {
   const v = getState();
-  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div>`;
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}（${esc(scopeSummaryText(sec, v))}）</div></div>`;
   sec.groups.forEach((g) => {
     h += `<div class="p-group"><div class="gt">${esc(g.title)}</div>`;
     g.items.forEach((it) => {
-      const o = (v[scopeKey(it.key, "owner")] || "").trim();
       const note = (v[scopeKey(it.key, "note")] || "").trim();
-      h += previewRow(it.label, [o, note].filter(Boolean).join("："));
+      h += previewRow(it.label, [isScopeOurs(v, it.key) ? "自社で対応" : "", note].filter(Boolean).join("："));
     });
     h += `</div>`;
   });
