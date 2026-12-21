@@ -216,6 +216,11 @@
     background: #eff6ff; color: var(--accent); font-size: 11px; font-weight: 700; text-align: center; letter-spacing: .02em;
   }
   .w-field textarea { min-height: 72px; }
+  /* 重要な Why・What は大きく目立たせる */
+  .w-key label { font-size: 14px; }
+  .w-key .w-tag { background: var(--accent); color: #fff; }
+  .field.full.w-key textarea { min-height: 128px; font-size: 14px; line-height: 1.7; border-color: #bfdbfe; background: #fff; }
+  .w-key + .w-field:not(.w-key) { margin-top: 6px; }
   .card-grid .field.full input[type="text"] { max-width: calc(50% - 8px); }
   .card-grid .field + .field, .card-grid .color-row + .field { margin-top: 0; }
   .license-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -965,16 +970,17 @@ const SECTIONS = [
       fields: [
         { key: "name", label: "ダッシュボード名", kind: "text", full: true, placeholder: "例: 店舗別売上ダッシュボード" },
         // 5W1H（What / Why / How は以前の metrics / purpose / content のキーを引き継ぐ）
+        // 重要な Why・What は全幅の大きな欄で先頭に、残りの4つは2列で並べる
+        { key: "purpose", tag: "Why",   label: "Why：何のために見るか",   kind: "textarea", key5w: true,
+          placeholder: "例: 売上が落ちている店舗を早く見つけて、週内に手を打てるようにするため。今は月末に集計するまで気づけない" },
+        { key: "metrics", tag: "What",  label: "What：何を見るか",        kind: "textarea", key5w: true,
+          placeholder: "例: 売上・客数・客単価・粗利率、予算達成率。店舗ごとの前年比と、日別の推移" },
         { key: "who",     tag: "Who",   label: "Who：誰が見るか",         kind: "textarea", half: true,
           placeholder: "例: 店長・エリアマネージャー（約20名）、経営層" },
-        { key: "metrics", tag: "What",  label: "What：何を見るか",        kind: "textarea", half: true,
-          placeholder: "例: 売上・客数・客単価・粗利率、予算達成率" },
         { key: "when",    tag: "When",  label: "When：いつ見るか",        kind: "textarea", half: true,
           placeholder: "例: 毎朝の開店前、週次の店長会議、月初の経営会議" },
         { key: "where",   tag: "Where", label: "Where：どこで見るか",     kind: "textarea", half: true,
           placeholder: "例: 事務所のPC、会議室の大画面、外出先のスマホ" },
-        { key: "purpose", tag: "Why",   label: "Why：何のために見るか",   kind: "textarea", half: true,
-          placeholder: "例: 売上が落ちている店舗を早く見つけて手を打つため" },
         { key: "content", tag: "How",   label: "How：どのように見るか",   kind: "textarea", half: true,
           placeholder: "例: 店舗・期間で絞り込む、前年比で比べる、表とグラフを切り替える" },
       ],
@@ -1456,7 +1462,7 @@ function injectIcons() {
 
 function buildField(label, key, kind, opts = {}) {
   const wide = (kind === "textarea" && !opts.half) || kind === "chips" || opts.full === true;
-  const wrap = el("div", { class: "field" + (wide ? " full" : "") + (opts.tag ? " w-field" : "") });
+  const wrap = el("div", { class: "field" + (wide ? " full" : "") + (opts.tag ? " w-field" : "") + (opts.key5w ? " w-key" : "") });
   if (opts.tag) {
     const lab = el("label", {});
     lab.append(el("span", { class: "w-tag" }, opts.tag), label.replace(/^[A-Za-z]+：/, ""));
