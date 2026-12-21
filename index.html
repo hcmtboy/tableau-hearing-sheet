@@ -681,6 +681,21 @@ const COMPANY = [
   { key: "itEnv",           label: "既存システム・IT環境",               kind: "textarea" },
 ];
 
+// 予算・契約（案件情報タブ内に表示）
+// 補足欄は旧「想定予算・費用感と契約形態」（s6_2）の記入内容を引き継ぐ
+const BUDGET = {
+  title: "予算・契約",
+  fields: [
+    { key: "budgetInitial", label: "初期構築費用（想定予算）", kind: "text", placeholder: "例: 150〜200万円" },
+    { key: "budgetMonthly", label: "月額保守費用",             kind: "text", placeholder: "例: 月5万円" },
+    { key: "budgetLicense", label: "ライセンス費用",           kind: "text", placeholder: "例: Creator 1 / Viewer 10 で年額◯円" },
+    { key: "contractType",  label: "契約形態",                 kind: "text", placeholder: "例: 請負 / 準委任 / 保守契約" },
+  ],
+  items: [
+    { type: "qa", key: "s6_2", q: "予算・契約の補足（費用感・支払い条件・前提 等）" },
+  ],
+};
+
 // 構築体制（案件情報タブ内に表示。設問キーは従来どおり s8_*）
 const TEAM = {
   no: 8,
@@ -822,17 +837,6 @@ const SECTIONS = [
     },
     items: [
       { type: "qa", q: "スケジュールの補足（締め切りの事情・繁忙期・社内イベント 等）" },
-      { type: "qa", q: "クライアント側の窓口・データ提供担当（連絡レスポンスの速さも）" },
-    ],
-  },
-  {
-    id: "budget",
-    no: 10,
-    title: "予算・契約",
-    items: [
-      { type: "qa", key: "s6_2", q: "想定予算・費用感（初期構築 + 月額保守 + ライセンス）と契約形態" },
-      { type: "qa", key: "s6_3", q: "Tableauライセンス費用の負担はどちらか" },
-      { type: "qa", q: "見積もりの提出期限・発注（契約）の予定時期と社内の承認の流れ" },
     ],
   },
   {
@@ -1198,7 +1202,6 @@ const PANEL_ICONS = {
   design: "palette",
   security: "shield",
   schedule: "calendar",
-  budget: "wallet",
   checklist: "list-checks",
   memo: "clipboard",
 };
@@ -1214,7 +1217,6 @@ const TAB_LABELS = {
   design: "デザイン",
   security: "権限",
   schedule: "日程",
-  budget: "予算",
   checklist: "必要情報",
   memo: "メモ",
 };
@@ -1245,11 +1247,15 @@ function injectIcons() {
   });
 }
 
-function buildField(label, key, kind) {
+function buildField(label, key, kind, placeholder) {
   const wrap = el("div", { class: "field" + (kind === "textarea" ? " full" : "") });
   wrap.append(el("label", {}, label));
-  if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: "入力…" }));
-  else wrap.append(el("input", { type: kind || "text", dataset: { key } }));
+  if (kind === "textarea") wrap.append(el("textarea", { dataset: { key }, placeholder: placeholder || "入力…" }));
+  else {
+    const attrs = { type: kind || "text", dataset: { key } };
+    if (placeholder) attrs.placeholder = placeholder;
+    wrap.append(el("input", attrs));
+  }
   return wrap;
 }
 
@@ -1406,6 +1412,16 @@ function buildQaItems(sec) {
     frag.append(wrap);
   });
   return frag;
+}
+
+function buildBudgetBlock(sec) {
+  const wrap = el("div", { class: "budget-block" });
+  wrap.append(subHeading("wallet", sec.title));
+  const grid = el("div", { class: "meta-grid" });
+  sec.fields.forEach((f) => grid.append(buildField(f.label, f.key, f.kind, f.placeholder)));
+  wrap.append(grid);
+  wrap.append(buildQaItems(sec));
+  return wrap;
 }
 
 function buildTeamBlock(sec) {
@@ -1710,6 +1726,7 @@ function renderAll() {
   const caseGrid = el("div", { class: "meta-grid" });
   META.forEach((m) => caseGrid.append(buildField(m.label, m.key, m.type)));
   casePanel.append(caseGrid);
+  casePanel.append(buildBudgetBlock(BUDGET));
   casePanel.append(buildTeamBlock(TEAM));
   list.push({ id: "case", title: "案件情報", node: casePanel });
 
@@ -1821,6 +1838,7 @@ function generateMarkdown() {
     md += "\n";
   }
 
+  md += budgetToMd(BUDGET);
   md += teamToMd(TEAM);
 
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
@@ -1930,6 +1948,19 @@ function mdCell(s) {
   return String(s).trim().replace(/\n/g, " ").replace(/\|/g, "/");
 }
 
+function budgetToMd(sec) {
+  const v = getState();
+  const rows = sec.fields.filter((f) => (v[f.key] || "").trim());
+  let body = "";
+  if (rows.length) {
+    body += "| 項目 | 内容 |\n| --- | --- |\n";
+    rows.forEach((f) => (body += `| ${f.label} | ${mdCell(v[f.key])} |\n`));
+    body += "\n";
+  }
+  body += itemsToMd(sec, v);
+  return body ? `## ${sec.title}\n\n${body.replace(/\n+$/, "\n")}\n` : "";
+}
+
 function teamToMd(sec) {
   const v = getState();
   const rows = sec.roles.filter((r) => TEAM_SIDES.some((sd) => (v[teamKey(r.key, sd.key)] || "").trim()));
@@ -2004,6 +2035,7 @@ function buildDocHtml() {
     h += "</table>";
   }
 
+  h += budgetToHtml(BUDGET);
   h += teamToHtml(TEAM);
 
   const compText = COMPANY.filter((f) => f.kind === "text" && has(f.key));
@@ -2099,6 +2131,19 @@ function itemsToHtml(sec, v) {
   return body;
 }
 
+function budgetToHtml(sec) {
+  const v = getState();
+  const rows = sec.fields.filter((f) => (v[f.key] || "").trim());
+  let body = "";
+  if (rows.length) {
+    body += "<table>";
+    rows.forEach((f) => (body += `<tr><th>${esc(f.label)}</th><td>${esc(v[f.key].trim())}</td></tr>`));
+    body += "</table>";
+  }
+  body += itemsToHtml(sec, v);
+  return body ? `<h2>${esc(sec.title)}</h2>${body}` : "";
+}
+
 function teamToHtml(sec) {
   const v = getState();
   const val = (r, side) => (v[teamKey(r.key, side)] || "").trim();
@@ -2160,6 +2205,7 @@ function buildPreviewHtml() {
   h += `<div class="p-sec"><div class="p-sec-head"><div class="t">案件情報</div></div><div class="p-group">`;
   META.forEach((m) => (h += prow(m.label, oneline(m.key))));
   h += `</div></div>`;
+  h += previewBudget(BUDGET);
   h += previewTeam(TEAM);
 
   h += `<div class="p-sec"><div class="p-sec-head"><div class="t">企業概要</div></div><div class="p-group">`;
@@ -2235,6 +2281,13 @@ function previewRow(label, val) {
 
 function previewItems(sec, v) {
   return (sec.items || []).map((it, ii) => previewRow(it.q, (v[itemKey(sec, it, ii)] || "").trim().replace(/\n/g, " "))).join("");
+}
+
+function previewBudget(sec) {
+  const v = getState();
+  let h = `<div class="p-sec"><div class="p-sec-head"><div class="t">${esc(sec.title)}</div></div><div class="p-group">`;
+  sec.fields.forEach((f) => (h += previewRow(f.label, (v[f.key] || "").trim())));
+  return h + previewItems(sec, v) + `</div></div>`;
 }
 
 function previewTeam(sec) {
