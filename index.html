@@ -918,11 +918,11 @@
   </header>
 
   <!-- 説明文 -->
-  <p class="app-desc">Tableau導入をスムーズに進めるためのヒアリングシートです。入力内容は自動保存され、Markdown・PDFで出力できます。わかる範囲で大丈夫です。</p>
+  <p class="app-desc">Tableau導入をスムーズに進めるためのヒアリングシートです。入力内容は自動保存され、Markdown・PDFで出力できます。可能な範囲でご記入ください。</p>
 
   <!-- 前回の下書きがあるときだけ表示（起動時は常に空欄で開く） -->
   <div class="draft-notice" id="draft-notice" role="status" hidden>
-    <span class="draft-notice-text">前回の入力途中の内容が残っています。続きから記入する場合は復元してください。</span>
+    <span class="draft-notice-text">前回入力途中の内容が保存されています。引き続き記入する場合は、復元してください。</span>
     <button class="btn-secondary" id="btn-restore-draft" type="button">前回の下書きを復元</button>
     <button class="ghost" id="btn-dismiss-draft" type="button">閉じる</button>
   </div>
@@ -1017,8 +1017,8 @@ const COMPANY = [
   { key: "revenue",         label: "売上規模（年商）", kind: "select",
     options: ["〜1億円", "1〜10億円", "10〜50億円", "50〜100億円", "100〜500億円", "500億円以上"] },
   { key: "website",         label: "Webサイト",      kind: "text", placeholder: "https://" },
-  { key: "itEnvTools",      label: "使っているシステム・ツール", kind: "chips",
-    options: ["Excel", "Google スプレッドシート", "基幹システム", "POS", "会計ソフト（奉行・freee 等）", "kintone", "Salesforce", "BigQuery など DWH", "Microsoft 365", "Google Workspace"] },
+  { key: "itEnvTools",      label: "利用中のシステム・ツール", kind: "chips",
+    options: ["Excel", "Google スプレッドシート", "基幹システム", "POS", "会計ソフト（奉行・freee 等）", "kintone", "Salesforce", "DWH（BigQuery 等）", "Microsoft 365", "Google Workspace"] },
   { key: "business",        label: "事業内容（主要事業・商品・サービス）", kind: "textarea" },
   { key: "itEnv",           label: "システム・IT環境の補足",             kind: "textarea" },
 ];
@@ -1051,35 +1051,35 @@ const SECTIONS = [
     id: "purpose",
     no: 0, // 設問キー s0_* 用の固定番号（並び順を変えても変えない）
     title: "課題・目的",
-    note: "ヒアリングでいちばん大切な部分です。まず今の課題を具体的に聞き、そのうえで目的と成功の基準を決めます。選択肢を選ぶだけで終わらせず、「必須」の欄は先方の言葉で具体的に書いてください。",
+    note: "本ヒアリングの最重要項目です。現状の課題を具体的に確認したうえで、目的と成功基準を定義します。選択肢の選択に加え、「必須」の欄には先方の発言に基づき具体的に記入してください。",
     // 並びは 課題 → 目的。保存キーは以前の並び（目的 s0_0 / 課題 s0_1 / BI経験 s0_2）を item.key で保つ
     items: [
       { type: "choice", key: "s0_1", q: "1. 現状の課題",
         choices: [{ key: "issues", multi: true,
-          options: ["集計に時間がかかる", "担当者しか作れない（属人化）", "部署ごとに数字がズレる", "データが散らばっている", "最新の数字がすぐ見られない", "見たい切り口で見られない", "Excelが重い・壊れやすい"] }],
-        noteLabel: "具体的に何に困っているか", noteRequired: true,
-        note: "例: 毎月の売上報告を Excel の手作業で集計しており、締めから会議まで5営業日かかる。店舗ごとの数字は会議当日まで見られない",
+          options: ["集計工数の増大", "業務の属人化", "部門間の数値不一致", "データの分散", "最新数値の把握遅延", "分析軸の不足", "Excelの処理遅延・破損リスク"] }],
+        noteLabel: "課題の具体的な内容", noteRequired: true,
+        note: "例: 毎月の売上報告を Excel の手作業で集計しており、締めから会議までに5営業日を要する。店舗別の数値は会議当日まで確認できない",
         texts: [
-          { key: "issueImpact", label: "その課題による影響（時間・コスト・判断の遅れ 等）", required: true,
-            placeholder: "例: 集計に毎月約20時間かかっている。数字が遅れるため、売上が落ちた店舗への対応が翌月になる" },
-          { key: "issueCurrent", label: "今の集計・報告のやり方（ツール・手順・頻度・担当者）",
-            placeholder: "例: POS から CSV を出力 → 経営企画の担当者が Excel で集計 → PowerPoint に貼って月1回の役員会で報告" },
+          { key: "issueImpact", label: "課題による影響（時間・コスト・判断の遅れ 等）", required: true,
+            placeholder: "例: 集計に毎月約20時間を要している。数値の把握が遅れ、売上が低下した店舗への対応が翌月となる" },
+          { key: "issueCurrent", label: "現行の集計・報告方法（ツール・手順・頻度・担当者）",
+            placeholder: "例: POS から CSV を出力 → 経営企画の担当者が Excel で集計 → PowerPoint に転記し、月1回の役員会で報告" },
         ] },
-      { type: "choice", key: "s0_0", q: "2. 目的・実現したいこと",
+      { type: "choice", key: "s0_0", q: "2. 目的・実現事項",
         choices: [{ key: "goals", multi: true,
-          options: ["売上・業績の見える化", "予実管理", "店舗・拠点の比較", "商品・カテゴリ分析", "顧客分析", "在庫・発注の管理", "集計作業の自動化", "会議資料の作成", "属人化の解消"] }],
-        noteLabel: "具体的に実現したいこと", noteRequired: true,
-        note: "例: 店長が毎朝、前日までの売上と予算達成率を自分で確認し、その日のうちに手を打てるようにしたい",
+          options: ["売上・業績の可視化", "予実管理", "店舗・拠点の比較", "商品・カテゴリ分析", "顧客分析", "在庫・発注の管理", "集計作業の自動化", "会議資料の作成", "属人化の解消"] }],
+        noteLabel: "実現事項の具体的な内容", noteRequired: true,
+        note: "例: 店長が毎朝、前日までの売上と予算達成率を自ら確認し、当日中に対策を講じられる状態とする",
         texts: [
-          { key: "goalSuccess", label: "成功の基準（導入後どうなっていれば成功か・目標値）", required: true,
-            placeholder: "例: 手作業の集計をなくす。月初3営業日以内に前月の数字が確定し、会議資料の作成が不要になる" },
+          { key: "goalSuccess", label: "成功基準（導入後の到達状態・目標値）", required: true,
+            placeholder: "例: 手作業による集計を廃止する。月初3営業日以内に前月の数値が確定し、会議資料の作成が不要になる" },
         ] },
       { type: "choice", key: "s0_2", q: "3. 過去のBI・ダッシュボード導入経験",
         choices: [
           { key: "biHistory", label: "経験", options: ["なし", "あり（定着した）", "あり（定着しなかった）"] },
-          { key: "biTools", label: "使ったツール", multi: true, options: ["Tableau", "Power BI", "Looker Studio", "Excel / スプレッドシート", "その他"] },
+          { key: "biTools", label: "利用したツール", multi: true, options: ["Tableau", "Power BI", "Looker Studio", "Excel / スプレッドシート", "その他"] },
         ],
-        note: "補足（うまくいかなかった点 等）" },
+        note: "補足（定着しなかった要因 等）" },
     ],
   },
   {
@@ -1087,7 +1087,7 @@ const SECTIONS = [
     no: 1, // 設問キー s1_* 用の固定番号（並び順を変えても変えない）
     title: "利用者・環境",
     items: [
-      { type: "choice", q: "誰が見るか",
+      { type: "choice", q: "利用者と利用人数",
         choices: [
           { key: "viewers", label: "利用者", multi: true, options: ["経営層", "管理職", "現場担当者", "店舗・拠点の責任者", "営業", "経理・財務", "社外（取引先 等）"] },
           { key: "viewerCount", label: "人数", options: ["〜5人", "6〜20人", "21〜50人", "51〜100人", "101人以上"] },
@@ -1108,7 +1108,7 @@ const SECTIONS = [
     id: "data",
     no: 2, // 設問キー s2_* 用の固定番号（並び順を変えても変えない）
     title: "データ",
-    note: "使用するデータを1件ずつ追加してください（POS・会計・奉行・kintone 等）。複数CSVのマージかDB直結かで難易度が大きく変わります。",
+    note: "使用するデータを1件ずつ追加してください（POS・会計・奉行・kintone 等）。複数CSVのマージかDB直結かで難易度が大きく異なります。",
     kind: "list",
     list: {
       prefix: "src",
@@ -1119,25 +1119,25 @@ const SECTIONS = [
         { key: "srcType", label: "提供形式", kind: "select",
           options: ["CSV", "Excel", "Google スプレッドシート", "データベース（SQL Server・MySQL 等）", "DWH（BigQuery 等）", "API・クラウドサービス", "その他"] },
         { key: "encoding", label: "文字コード", kind: "select", options: ["UTF-8", "Shift-JIS", "不明"] },
-        { key: "storage", label: "置き場所", kind: "select",
+        { key: "storage", label: "格納場所", kind: "select",
           options: ["Google ドライブ", "OneDrive / SharePoint", "社内の共有フォルダ", "FTP / SFTP", "クラウドのDB・DWH", "システムから直接接続", "その他"] },
         { key: "access", label: "アクセス可否", kind: "select", options: ["アクセス可", "申請が必要", "アクセス不可", "不明"] },
         { key: "freq", label: "更新頻度", kind: "select", options: ["リアルタイム", "毎日", "毎週", "毎月", "不定期", "一回のみ"] },
-        { key: "prep", label: "前処理", kind: "select", options: ["不要", "Tableau Prep", "Python など", "手作業（Excel）", "未定"] },
+        { key: "prep", label: "前処理", kind: "select", options: ["不要", "Tableau Prep", "Python 等", "手作業（Excel）", "未定"] },
         { key: "join", label: "結合キー・マスタ・補足（顧客ID / 店舗コード / 日付、マスタの有無）", kind: "textarea" },
       ],
     },
     items: [
       { type: "choice", q: "既存の集計ロジック・指標定義書",
-        choices: [{ key: "metricDoc", options: ["あり（共有できる）", "あり（共有できない）", "なし", "不明"] }],
-        note: "補足（複数データで定義がズレていないか 等）" },
+        choices: [{ key: "metricDoc", options: ["あり（共有可）", "あり（共有不可）", "なし", "不明"] }],
+        note: "補足（複数データ間における定義の不一致の有無 等）" },
     ],
   },
   {
     id: "dashboard",
     no: 3, // 設問キー s3_* 用の固定番号（並び順を変えても変えない）
     title: "ダッシュボード内容",
-    note: "作成するダッシュボードを1枚ずつ追加してください。まず画面のタイプを見本から選ぶと、完成イメージを共有しやすくなります。続けて内容・目的・利用ユーザー・利用タイミングを、わかる範囲で記入してください。",
+    note: "作成するダッシュボードを1枚ずつ追加してください。はじめに画面のタイプを見本から選択すると、完成イメージの共有が円滑になります。続いて内容・目的・利用ユーザー・利用タイミングを、可能な範囲で記入してください。",
     kind: "list",
     list: {
       prefix: "dash",
@@ -1150,13 +1150,13 @@ const SECTIONS = [
         { key: "metrics", label: "ダッシュボード内容", kind: "textarea", key5w: true,
           placeholder: "例: 売上・客数・客単価・粗利率、予算達成率。店舗ごとの前年比と、日別の推移" },
         { key: "purpose", label: "ダッシュボード目的", kind: "textarea", key5w: true,
-          placeholder: "例: 売上が落ちている店舗を早く見つけて、週内に手を打てるようにするため。今は月末に集計するまで気づけない" },
+          placeholder: "例: 売上が低下している店舗を早期に特定し、週内に対策を講じるため。現状は月末の集計まで把握できない" },
         { key: "who",     label: "利用ユーザー",       kind: "textarea", half: true,
           placeholder: "例: 店長・エリアマネージャー（約20名）、経営層" },
         { key: "when",    label: "利用タイミング",     kind: "textarea", half: true,
           placeholder: "例: 毎朝の開店前、週次の店長会議、月初の経営会議" },
         { key: "content", label: "その他要件",         kind: "textarea", wfield: true,
-          placeholder: "例: 会議室の大画面で見る、店舗・期間で絞り込みたい、表とグラフを切り替えたい" },
+          placeholder: "例: 会議室の大型モニターでの閲覧、店舗・期間による絞り込み、表とグラフの切り替え" },
       ],
     },
   },
@@ -1165,7 +1165,7 @@ const SECTIONS = [
     no: 4, // 設問キー s4_* 用の固定番号（並び順を変えても変えない）
     title: "デザイン・表示ルール・機能",
     kind: "design",
-    note: "画面の大きさ・数字の見せ方・色・ブランド・使いたい機能を決めます。どれも後から変えると作り直しになりやすいので、わかる範囲で最初に確認してください。",
+    note: "画面サイズ・数値の表示形式・色・ブランド・必要な機能を定義します。いずれも後工程での変更は手戻りにつながるため、可能な範囲で事前に確認してください。",
     // キーカラー（items の type: "colors" の位置に表示）。data-key は color${n}_value / color${n}_role
     list: {
       prefix: "color",
@@ -1181,40 +1181,40 @@ const SECTIONS = [
     items: [
       { type: "choice", key: "s4_2", q: "1. 画面サイズ",
         choices: [
-          { key: "screenSize", label: "画面の大きさ", options: ["ノートPC（1366×768）", "1600×900", "フルHD（1920×1080）", "自動（画面に合わせて伸縮）", "未定・相談したい", "個別に指定"], size: "個別に指定" },
+          { key: "screenSize", label: "基準とする画面サイズ", options: ["ノートPC（1366×768）", "1600×900", "フルHD（1920×1080）", "自動（画面に合わせて伸縮）", "未定・要相談", "個別に指定"], size: "個別に指定" },
           { key: "mobileLayout", label: "スマートフォン用の画面", options: ["必要", "不要", "未定"] },
         ],
-        note: "補足（よく使うPCの画面サイズ・大画面の解像度・スマートフォンで見たい画面 等）" },
+        note: "補足（主に使用するPCの画面サイズ・大型モニターの解像度・スマートフォンでの閲覧対象画面 等）" },
       { type: "choice", key: "s4_3", q: "2. 数値・日付の表示",
         spec: true,
         choices: [
           { key: "numUnit", label: "金額の単位", options: ["円", "千円", "百万円", "億円"], ph: "例: 売上は百万円、単価は円" },
-          { key: "numDecimals", label: "小数点以下", options: ["表示しない", "1桁", "2桁"], ph: "例: 率だけ小数1桁" },
-          { key: "numNegative", label: "マイナスの表記", options: ["-1,000", "▲1,000", "△1,000", "赤字で表示"], ph: "例: 前年差は▲、利益は赤字" },
+          { key: "numDecimals", label: "小数点以下", options: ["非表示", "1桁", "2桁"], ph: "例: 比率のみ小数1桁" },
+          { key: "numNegative", label: "マイナスの表記", options: ["-1,000", "▲1,000", "△1,000", "赤字表示"], ph: "例: 前年差は▲、利益は赤字" },
           { key: "dateFormat", label: "日付の形式", options: ["2027/04/01", "2027年4月1日", "4/1", "2027年4月"], ph: "例: 月次の表は 2027年4月" },
           { key: "fiscalStart", label: "年度の始まり", options: ["1月", "4月"], ph: "例: 7月始まり" },
           { key: "weekStart", label: "週の始まり", options: ["日曜", "月曜"], ph: "例: 土曜始まり" },
         ],
-        note: "補足（ほかに決まっている表示のルール 等）" },
+        note: "補足（その他の表示に関する規定 等）" },
       { type: "choice", key: "s4_4", q: "3. 色のルール",
         spec: true,
         choices: [
-          { key: "colorGoodBad", label: "良い・悪いの色", options: ["良い=青・悪い=赤", "良い=緑・悪い=赤", "良い=黒・悪い=赤", "社内のルールあり"], ph: "例: 予算達成率100%以上は青、90%未満は赤" },
+          { key: "colorGoodBad", label: "好調・不調の色", options: ["好調=青・不調=赤", "好調=緑・不調=赤", "好調=黒・不調=赤", "社内規定あり"], ph: "例: 予算達成率100%以上は青、90%未満は赤" },
         ],
-        note: "補足（ほかに決まっている色のルール 等）" },
+        note: "補足（その他の配色に関する規定 等）" },
       { type: "colors", q: "4. ブランド" },
       { type: "choice", key: "s4_0", q: "ロゴ・フォント・表記の指定",
-        hint: "Tableau Cloud / Server では、見る人のPCに入っているフォントしか表示されません。指定のフォントがある場合は、使えるかどうかを確認してください。",
+        hint: "Tableau Cloud / Server では、閲覧者のPCにインストールされているフォントのみ表示されます。フォントの指定がある場合は、利用可否を確認してください。",
         choices: [{ key: "designReqs", multi: true,
-          options: ["ロゴを入れる", "指定のフォントあり", "コーポレートカラーあり", "社内の表記ルールあり", "既存資料のデザインに合わせる"] }],
-        note: "補足（フォント名・ロゴの置き場所・合わせたい資料 等）" },
+          options: ["ロゴの掲載", "フォントの指定あり", "コーポレートカラーあり", "社内の表記規定あり", "既存資料のデザインに準拠"] }],
+        note: "補足（フォント名・ロゴの格納場所・準拠する資料 等）" },
       { type: "choice", key: "s4_1", q: "5. 機能（出力・配信）",
         choices: [{ key: "exports", multi: true, ui: "check",
           options: [
-            "PDFで出力", "PowerPointで出力", "画像（PNG）で出力", "データ（CSV・クロス集計）のダウンロード", "印刷",
-            "定期メール配信（サブスクリプション）", "数値が基準を超えたら通知（データドリブンアラート）", "絞り込み条件の保存（カスタムビュー）",
+            "PDF出力", "PowerPoint出力", "画像（PNG）出力", "データ（CSV・クロス集計）のダウンロード", "印刷",
+            "定期メール配信（サブスクリプション）", "基準値超過時の通知（データドリブンアラート）", "絞り込み条件の保存（カスタムビュー）",
           ] }],
-        note: "補足（配信先・配信のタイミング・出力したい画面 等）" },
+        note: "補足（配信先・配信のタイミング・出力対象の画面 等）" },
     ],
   },
   {
@@ -1222,7 +1222,7 @@ const SECTIONS = [
     no: 11, // 旧スコープの固定番号を引き継ぐ（体制 s8_*・日程 s6_* の補足は item.key で保つ）
     title: "進め方・担当",
     kind: "plan",
-    note: "この案件で行う作業ごとに、誰が対応するか（自社 / 先方 / 共同 / 対象外）と、担当者・期限を決めます。わからないところは空欄で構いません。担当者は先にメンバーへ登録しておくと候補から選べます。工程の区切り（キックオフ・要件合意・本番公開 等）には日付と状態を入れてください。",
+    note: "この案件で行う作業ごとに、対応区分（自社 / 先方 / 共同 / 対象外）、担当者、期限を定めます。未確定の項目は空欄で差し支えありません。担当者は、事前にメンバーへ登録すると候補から選択できます。工程の節目（キックオフ・要件合意・本番公開 等）には日付と状態を入力してください。",
     // メンバー（先方 / 自社の関係者を1回だけ登録）。data-key は mem${n}_side / _name / _dept / _role
     members: {
       prefix: "mem",
@@ -1238,15 +1238,15 @@ const SECTIONS = [
       ],
     },
     // 作業。data-key は scope_${item}_owner / _who / _due / _note（owner・note は旧スコープのキーを引き継ぐ）
-    // def は「標準の分担を入れる」で空欄に入れる対応
+    // def は「標準の分担を適用」で空欄に設定する対応
     groups: [
       {
         title: "要件定義",
         items: [
-          { key: "req_hearing", label: "現状業務・課題のヒアリング",     desc: "今の集計方法・帳票・困りごとの確認", def: "自社" },
-          { key: "req_kpi",     label: "目的・KPIの整理",                desc: "見たい指標・目標値・判断に使う数字", def: "共同" },
-          { key: "req_logic",   label: "指標の定義・計算ロジックの整理", desc: "集計条件・計算式・定義のすり合わせ", def: "共同" },
-          { key: "req_users",   label: "利用者・閲覧範囲の整理",         desc: "誰が・どの粒度で・どこまで見るか", def: "共同" },
+          { key: "req_hearing", label: "現状業務・課題のヒアリング",     desc: "現行の集計方法・帳票・課題の確認", def: "自社" },
+          { key: "req_kpi",     label: "目的・KPIの整理",                desc: "必要な指標・目標値・意思決定に用いる数値", def: "共同" },
+          { key: "req_logic",   label: "指標の定義・計算ロジックの整理", desc: "集計条件・計算式・定義の合意形成", def: "共同" },
+          { key: "req_users",   label: "利用者・閲覧範囲の整理",         desc: "利用者ごとの閲覧粒度・閲覧範囲", def: "共同" },
           { key: "req_data",    label: "データ要件の整理",               desc: "必要なデータ・項目・期間・粒度の確認", def: "共同" },
           { key: "req_screen",  label: "画面要件の整理",                 desc: "必要な画面・グラフ・フィルター・操作", def: "共同" },
           { key: "req_mock",    label: "画面イメージ（ワイヤーフレーム）の作成", desc: "手書き・PowerPoint 等での画面案", def: "自社" },
@@ -1266,7 +1266,7 @@ const SECTIONS = [
         items: [
           { key: "design", label: "画面設計・デザイン",   desc: "構成・レイアウト・配色の決定", def: "自社" },
           { key: "build",  label: "ダッシュボードの構築", desc: "計算フィールド・グラフ・フィルター", def: "自社" },
-          { key: "test",   label: "テスト・数値検証",     desc: "既存帳票との突き合わせ", def: "共同" },
+          { key: "test",   label: "テスト・数値検証",     desc: "既存帳票との照合", def: "共同" },
         ],
       },
       {
@@ -1291,11 +1291,11 @@ const SECTIONS = [
     milestones: [
       { key: "kickoff",      label: "キックオフ",               desc: "体制・進め方の確認",               at: "top" },
       { key: "requirements", label: "要件・画面イメージの合意", desc: "ダッシュボードの内容・デザインの合意", at: "requirements" },
-      { key: "data",         label: "データ・資料の受領",       desc: "必要情報チェックの資料がそろう日", at: "extract" },
+      { key: "data",         label: "データ・資料の受領",       desc: "必要情報チェックの資料の受領完了日", at: "extract" },
       { key: "prototype",    label: "初回レビュー",             desc: "プロトタイプの確認",               at: "build" },
       { key: "test",         label: "テスト・受入完了",         desc: "数値の検証・修正",                 at: "test" },
       { key: "release",      label: "本番公開",                 desc: "希望の公開日",                     at: "release" },
-      { key: "deadline",     label: "期限・締め切り",           desc: "決算・会議など、遅らせられない日", at: "bottom" },
+      { key: "deadline",     label: "期限・締め切り",           desc: "決算・会議等、延期できない期日", at: "bottom" },
     ],
     // 追加のマイルストーン（旧スケジュールの追加行を引き継ぐ）
     list: {
@@ -1313,15 +1313,15 @@ const SECTIONS = [
     items: [
       { type: "choice", key: "s8_0", q: "定例・連絡手段・課題管理",
         choices: [
-          { key: "meetingFreq", label: "定例の頻度", options: ["毎週", "隔週", "月1回", "必要なときのみ"] },
+          { key: "meetingFreq", label: "定例の頻度", options: ["毎週", "隔週", "月1回", "必要時のみ"] },
           { key: "meetingDay", label: "定例の曜日", multi: true, options: ["月", "火", "水", "木", "金", "未定"] },
-          { key: "meetingTime", label: "定例の時間帯", options: ["午前（9〜12時）", "お昼（12〜13時）", "午後（13〜15時）", "夕方（15〜18時）", "未定"] },
+          { key: "meetingTime", label: "定例の時間帯", options: ["午前（9〜12時）", "昼（12〜13時）", "午後（13〜15時）", "夕方（15〜18時）", "未定"] },
           { key: "contactTools", label: "連絡手段", multi: true, options: ["Teams", "Slack", "Chatwork", "メール", "電話・Web会議"] },
           { key: "issueTools", label: "課題管理ツール", multi: true, options: ["Excel", "Googleスプレッドシート", "Backlog", "Redmine", "Jira", "Notion", "Asana", "Trello", "未定"] },
         ],
-        note: "補足（第2火曜 10時 などの詳しい日時・参加者・課題表の置き場所 等）" },
-      { type: "qa", key: "s11_0", q: "前提条件・対象外とする作業・追加費用になる範囲" },
-      { type: "qa", key: "s6_0", q: "日程の補足（締め切りの事情・繁忙期・社内イベント 等）" },
+        note: "補足（第2火曜 10時 等の詳細日時・参加者・課題管理表の格納場所 等）" },
+      { type: "qa", key: "s11_0", q: "前提条件・対象外とする作業・追加費用の対象範囲" },
+      { type: "qa", key: "s6_0", q: "日程の補足（期限の背景・繁忙期・社内イベント 等）" },
     ],
   },
   {
@@ -1329,7 +1329,7 @@ const SECTIONS = [
     no: 9,
     title: "必要情報チェック",
     kind: "check",
-    note: "構築を始めるまでに必要な資料・情報です。状況と期限を選び、用意した・受け取った資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に残してください。「ファイル情報を追加」では選んだファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
+    note: "構築開始までに必要な資料・情報です。状況と期限を選択し、準備・受領した資料の格納場所（URL・フォルダパス・ファイル名）を各項目の下の欄に記録してください。「ファイル情報を追加」では、選択したファイルの名前・サイズ・更新日を記録します（ファイル本体はこのシートに保存されません）。",
     groups: [
       {
         title: "データ",
@@ -1353,9 +1353,9 @@ const SECTIONS = [
       {
         title: "要件・デザイン",
         items: [
-          { key: "req_current", label: "現在使っているレポート・資料のサンプル" },
+          { key: "req_current", label: "現在使用しているレポート・資料のサンプル" },
           { key: "req_kpi",     label: "KPI・目標値のデータ（予算・計画値）" },
-          { key: "req_design",  label: "ロゴ・カラー・フォントなどのデザイン素材" },
+          { key: "req_design",  label: "ロゴ・カラー・フォント等のデザイン素材" },
         ],
       },
       {
@@ -1374,12 +1374,12 @@ const SECTIONS = [
     id: "memo",
     no: 7, // 設問キー s7_* 用の固定番号（並び順を変えても変えない）
     title: "メモ",
-    note: "ヒアリングで見えた懸念を記録。提案・見積もりの前提に反映する（自社内メモ）。",
+    note: "ヒアリングで把握した懸念事項を記録し、提案・見積もりの前提に反映します（社内用メモ）。",
     items: [
       { type: "memo", label: "データ品質リスク（表記ゆれ・欠損・結合キー不一致）" },
-      { type: "memo", label: "スコープが膨らみそうな要望" },
+      { type: "memo", label: "スコープ拡大の可能性がある要望" },
       { type: "memo", label: "その他の懸念・確認事項" },
-      { type: "memo", label: "次のアクション・宿題" },
+      { type: "memo", label: "次のアクション・対応事項" },
     ],
   },
 ];
@@ -1774,62 +1774,62 @@ function buildField(label, key, kind, opts = {}) {
 const LAYOUT_TYPES = [
   {
     name: "KPI型",
-    desc: "上段に主要な数字（KPIカード・達成率）、下段に推移グラフ。絞り込みなどの操作は少なく、開くだけでひと目で全体の状況がわかる",
+    desc: "上段に主要指標（KPIカード・達成率）、下段に推移グラフを配置する。絞り込み等の操作は少なく、全体の状況を一目で把握できる",
     fit: "経営層・定例会議",
     svg: '<rect x="4" y="4" width="34" height="18" rx="2" class="a"/><rect x="43" y="4" width="34" height="18" rx="2" class="a"/><rect x="82" y="4" width="34" height="18" rx="2" class="a"/><rect x="9" y="9" width="14" height="3" class="t"/><rect x="48" y="9" width="14" height="3" class="t"/><rect x="87" y="9" width="14" height="3" class="t"/><rect x="9" y="15" width="22" height="3" class="d"/><rect x="48" y="15" width="22" height="3" class="d"/><rect x="87" y="15" width="22" height="3" class="d"/><rect x="4" y="27" width="112" height="41" rx="2" class="b"/><polyline points="10,58 28,50 44,54 62,40 80,44 98,34 110,37" class="l"/>',
   },
   {
     name: "探索・分析型",
-    desc: "左側の絞り込み（期間・地域・商品 等）と連動する複数のグラフ。ドリルダウンで原因を掘り下げる",
+    desc: "左側の絞り込み（期間・地域・商品 等）と連動する複数のグラフで構成する。ドリルダウンにより要因を分析する",
     fit: "企画・アナリスト",
     svg: '<rect x="4" y="4" width="26" height="64" rx="2" class="b"/><rect x="8" y="9" width="18" height="4" class="t"/><rect x="8" y="17" width="18" height="4" class="t"/><rect x="8" y="25" width="18" height="4" class="t"/><rect x="8" y="33" width="18" height="4" class="t"/><rect x="34" y="4" width="40" height="30" rx="2" class="b"/><rect x="77" y="4" width="39" height="30" rx="2" class="b"/><rect x="34" y="38" width="40" height="30" rx="2" class="b"/><rect x="77" y="38" width="39" height="30" rx="2" class="b"/><rect x="39" y="22" width="5" height="8" class="d"/><rect x="47" y="15" width="5" height="15" class="d"/><rect x="55" y="19" width="5" height="11" class="d"/><rect x="63" y="11" width="5" height="19" class="d"/><polyline points="81,27 90,20 99,24 112,12" class="l"/><circle cx="44" cy="58" r="2" class="d"/><circle cx="52" cy="50" r="2" class="d"/><circle cx="60" cy="55" r="2" class="d"/><circle cx="67" cy="46" r="2" class="d"/><rect x="81" y="43" width="31" height="3" class="t"/><rect x="81" y="50" width="31" height="3" class="t"/><rect x="81" y="57" width="31" height="3" class="t"/>',
   },
   {
     name: "ドリルダウン型（概要→詳細）",
-    desc: "全体の概要画面から、気になる店舗・商品などをクリックすると詳細画面に切り替わる。複数の画面を行き来して深掘りする",
+    desc: "全体の概要画面から、対象の店舗・商品等を選択すると詳細画面に遷移する。複数の画面を用いて段階的に分析する",
     fit: "管理職・原因の確認",
     svg: '<rect x="4" y="4" width="50" height="64" rx="2" class="b"/><rect x="9" y="9" width="24" height="4" class="t"/><rect x="9" y="20" width="36" height="6" class="d"/><rect x="9" y="30" width="28" height="6" class="a2"/><rect x="9" y="40" width="22" height="6" class="d"/><rect x="9" y="50" width="16" height="6" class="d"/><polyline points="57,36 65,36" class="l"/><polyline points="62,32 66,36 62,40" class="l"/><rect x="69" y="4" width="47" height="64" rx="2" class="a"/><rect x="74" y="9" width="24" height="4" class="t"/><rect x="74" y="18" width="37" height="22" rx="2" class="b"/><polyline points="77,35 85,29 93,32 101,24 108,26" class="l"/><rect x="74" y="45" width="37" height="3" class="t"/><rect x="74" y="52" width="37" height="3" class="t"/><rect x="74" y="59" width="37" height="3" class="t"/>',
   },
   {
     name: "グラフメイン型",
-    desc: "推移・比較・ランキングのグラフを大きく見せる。傾向や順位、変化を直感的につかむ",
+    desc: "推移・比較・ランキングのグラフを大きく配置する。傾向・順位・変化を直感的に把握できる",
     fit: "傾向の把握・報告",
     svg: '<rect x="4" y="4" width="60" height="6" class="t"/><rect x="4" y="14" width="112" height="54" rx="2" class="b"/><rect x="14" y="44" width="10" height="18" class="d"/><rect x="30" y="34" width="10" height="28" class="d"/><rect x="46" y="38" width="10" height="24" class="d"/><rect x="62" y="26" width="10" height="36" class="d"/><rect x="78" y="30" width="10" height="32" class="d"/><rect x="94" y="20" width="10" height="42" class="d"/><polyline points="19,38 35,28 51,32 67,20 83,24 99,16" class="l"/>',
   },
   {
     name: "帳票（表）メイン型",
-    desc: "明細やクロス集計の表が中心。数字を細かく確認し、Excel・CSVで出力して使う",
+    desc: "明細やクロス集計の表を中心に構成する。数値を詳細に確認し、Excel・CSVに出力して活用する",
     fit: "現場・経理・定型業務",
     svg: '<rect x="4" y="4" width="112" height="64" rx="2" class="b"/><rect x="4" y="4" width="112" height="9" class="a"/><line x1="4" y1="22" x2="116" y2="22" class="g"/><line x1="4" y1="31" x2="116" y2="31" class="g"/><line x1="4" y1="40" x2="116" y2="40" class="g"/><line x1="4" y1="49" x2="116" y2="49" class="g"/><line x1="4" y1="58" x2="116" y2="58" class="g"/><line x1="34" y1="4" x2="34" y2="68" class="g"/><line x1="62" y1="4" x2="62" y2="68" class="g"/><line x1="89" y1="4" x2="89" y2="68" class="g"/><rect x="8" y="16" width="20" height="3" class="t"/><rect x="8" y="25" width="20" height="3" class="t"/><rect x="8" y="34" width="20" height="3" class="t"/><rect x="8" y="43" width="20" height="3" class="t"/><rect x="8" y="52" width="20" height="3" class="t"/><rect x="8" y="61" width="20" height="3" class="t"/>',
   },
   {
     name: "目標・予実管理型",
-    desc: "目標や予算に対して「今どこまで来ているか」を見る。達成率のバー、予算と実績の差、月末の着地見込みを並べ、遅れている部署・店舗を見つける",
+    desc: "目標・予算に対する進捗を確認する。達成率、予算と実績の差異、月末の着地見込みを表示し、進捗が遅れている部署・店舗を特定する",
     fit: "営業・店舗の目標管理",
     svg: '<rect x="4" y="8" width="20" height="4" class="t"/><rect x="4" y="24" width="20" height="4" class="t"/><rect x="4" y="40" width="20" height="4" class="t"/><rect x="4" y="56" width="20" height="4" class="t"/><rect x="30" y="5" width="86" height="10" rx="2" class="b"/><rect x="30" y="21" width="86" height="10" rx="2" class="b"/><rect x="30" y="37" width="86" height="10" rx="2" class="b"/><rect x="30" y="53" width="86" height="10" rx="2" class="b"/><rect x="30" y="7" width="70" height="6" class="d"/><rect x="30" y="23" width="52" height="6" class="w2"/><rect x="30" y="39" width="80" height="6" class="d"/><rect x="30" y="55" width="40" height="6" class="w2"/><line x1="98" y1="3" x2="98" y2="17" class="tg"/><line x1="98" y1="19" x2="98" y2="33" class="tg"/><line x1="98" y1="35" x2="98" y2="49" class="tg"/><line x1="98" y1="51" x2="98" y2="65" class="tg"/>',
   },
   {
     name: "地図・分布型",
-    desc: "地図やヒートマップが主役。エリアや店舗ごとの差・偏りを直感的に比べる",
+    desc: "地図やヒートマップを中心に構成する。エリア・店舗ごとの差異や偏りを直感的に比較できる",
     fit: "エリア・店舗展開",
     svg: '<rect x="4" y="4" width="76" height="64" rx="2" class="b"/><path d="M20 20 L36 12 L52 18 L64 14 L70 30 L60 44 L66 58 L44 62 L30 54 L16 58 L12 40 Z" class="m"/><circle cx="34" cy="28" r="5" class="a2"/><circle cx="52" cy="40" r="3.5" class="a2"/><circle cx="28" cy="48" r="2.5" class="a2"/><rect x="85" y="4" width="31" height="64" rx="2" class="b"/><rect x="89" y="10" width="22" height="4" class="d"/><rect x="89" y="18" width="17" height="4" class="d"/><rect x="89" y="26" width="13" height="4" class="d"/><rect x="89" y="34" width="9" height="4" class="d"/><rect x="89" y="42" width="6" height="4" class="d"/>',
   },
   {
     name: "モニタリング型",
-    desc: "多くの指標を1画面に高密度で並べ、異常値やアラートをすぐ見つける。日次〜リアルタイムの運用監視",
+    desc: "多数の指標を1画面に集約し、異常値やアラートを迅速に検知する。日次〜リアルタイムの運用監視に用いる",
     fit: "現場オペレーション",
     svg: '<rect x="4" y="4" width="34" height="19" rx="2" class="b"/><rect x="43" y="4" width="34" height="19" rx="2" class="b"/><rect x="82" y="4" width="34" height="19" rx="2" class="w"/><rect x="4" y="27" width="34" height="19" rx="2" class="b"/><rect x="43" y="27" width="34" height="19" rx="2" class="w"/><rect x="82" y="27" width="34" height="19" rx="2" class="b"/><rect x="4" y="50" width="112" height="18" rx="2" class="b"/><circle cx="10" cy="10" r="2.5" class="ok"/><circle cx="49" cy="10" r="2.5" class="ok"/><circle cx="88" cy="10" r="2.5" class="ng"/><circle cx="10" cy="33" r="2.5" class="ok"/><circle cx="49" cy="33" r="2.5" class="ng"/><circle cx="88" cy="33" r="2.5" class="ok"/><polyline points="10,62 24,58 34,60 46,55 58,61 70,52 84,57 98,54 110,58" class="l"/>',
   },
   {
     name: "レポート型（報告書）",
-    desc: "見出し・説明文・グラフを上から順に並べ、報告書のように読み進める。操作はほとんどなく、PDFにして配布や報告に使う",
+    desc: "見出し・説明文・グラフを順に配置し、報告書形式で閲覧する。操作は最小限とし、PDFでの配布や報告に用いる",
     fit: "定期報告・役員会・社外共有",
     svg: '<rect x="28" y="2" width="64" height="68" rx="2" class="b"/><rect x="34" y="7" width="34" height="5" class="a2"/><rect x="34" y="16" width="52" height="2.5" class="t"/><rect x="34" y="21" width="44" height="2.5" class="t"/><rect x="34" y="27" width="52" height="20" rx="2" class="a"/><polyline points="38,43 48,37 58,39 68,32 82,34" class="l"/><rect x="34" y="51" width="52" height="2.5" class="t"/><rect x="34" y="56" width="48" height="2.5" class="t"/><rect x="34" y="61" width="38" height="2.5" class="t"/>',
   },
   {
-    name: "未定・相談したい",
-    desc: "まだイメージが固まっていない。既存の資料や要望を見ながら一緒に決めたい",
-    fit: "迷ったとき",
+    name: "未定・要相談",
+    desc: "画面イメージが未確定の場合に選択する。既存の資料や要望をもとに協議のうえ決定する",
+    fit: "要件が未確定の場合",
     svg: '<rect x="4" y="4" width="112" height="64" rx="4" class="u"/><rect x="40" y="22" width="40" height="28" rx="4" class="b"/><rect x="48" y="30" width="24" height="3" class="t"/><rect x="48" y="37" width="16" height="3" class="t"/>',
   },
 ];
@@ -1849,7 +1849,7 @@ function buildLayoutInfo(t, cls) {
   const body = el("span", { class: "layout-body" });
   body.append(el("span", { class: "layout-name" }, t.name));
   body.append(el("span", { class: "layout-desc" }, t.desc));
-  body.append(el("span", { class: "layout-fit" }, `向いている: ${t.fit}`));
+  body.append(el("span", { class: "layout-fit" }, `適した用途: ${t.fit}`));
   box.append(body);
   return box;
 }
@@ -1875,10 +1875,10 @@ function buildLayoutPicker(key, ariaLabel) {
     wrap.append(chip);
   });
   frag.append(wrap);
-  frag.append(el("div", { class: "field-hint" }, "ボタンにマウスを乗せると説明が表示されます"));
+  frag.append(el("div", { class: "field-hint" }, "ボタンにカーソルを合わせると説明が表示されます"));
 
   const guide = el("details", { class: "layout-guide" });
-  guide.append(el("summary", {}, "各タイプの見本と説明を見る"));
+  guide.append(el("summary", {}, "各タイプの見本と説明を表示"));
   const grid = el("div", { class: "layout-guide-grid" });
   LAYOUT_TYPES.forEach((t) => grid.append(buildLayoutInfo(t, "layout-info")));
   guide.append(grid);
@@ -2125,8 +2125,8 @@ function requiredFields(sec) {
 // 必須欄の記入状況の案内（残りがわずかなら、未記入の欄の名前も出す）
 function requiredText(fields, missing) {
   if (!missing.length) return `必須の${fields.length}項目はすべて記入済みです`;
-  if (missing.length === fields.length) return `必須の${fields.length}項目がまだ未記入です`;
-  return `必須の項目があと${missing.length}つ未記入です（${missing.map((f) => shortLabel(f.label)).join("、")}）`;
+  if (missing.length === fields.length) return `必須の${fields.length}項目が未記入です`;
+  return `必須項目のうち${missing.length}項目が未記入です（${missing.map((f) => shortLabel(f.label)).join("、")}）`;
 }
 
 // 未記入の必須欄を強調し、セクション上部の「必須 x / y」を更新
@@ -2172,6 +2172,24 @@ function answerText(v, sec, it, ii) {
 function mdAnswer(ans) {
   return ans.split("\n").filter((l) => l.trim()).map((l) => `  - ${l.trim()}\n`).join("");
 }
+
+// 名称を変更した選択肢（保存キー: { 以前の名称: 現在の名称 }）
+const RENAMED_OPTIONS = {
+  issues: { "集計に時間がかかる": "集計工数の増大", "担当者しか作れない（属人化）": "業務の属人化", "部署ごとに数字がズレる": "部門間の数値不一致", "データが散らばっている": "データの分散", "最新の数字がすぐ見られない": "最新数値の把握遅延", "見たい切り口で見られない": "分析軸の不足", "Excelが重い・壊れやすい": "Excelの処理遅延・破損リスク" },
+  goals: { "売上・業績の見える化": "売上・業績の可視化" },
+  itEnvTools: { "BigQuery など DWH": "DWH（BigQuery 等）" },
+  metricDoc: { "あり（共有できる）": "あり（共有可）", "あり（共有できない）": "あり（共有不可）" },
+  screenSize: { "未定・相談したい": "未定・要相談" },
+  layout: { "未定・相談したい": "未定・要相談" },
+  prep: { "Python など": "Python 等" },
+  numDecimals: { "表示しない": "非表示" },
+  numNegative: { "赤字で表示": "赤字表示" },
+  colorGoodBad: { "良い=青・悪い=赤": "好調=青・不調=赤", "良い=緑・悪い=赤": "好調=緑・不調=赤", "良い=黒・悪い=赤": "好調=黒・不調=赤", "社内のルールあり": "社内規定あり" },
+  designReqs: { "ロゴを入れる": "ロゴの掲載", "指定のフォントあり": "フォントの指定あり", "社内の表記ルールあり": "社内の表記規定あり", "既存資料のデザインに合わせる": "既存資料のデザインに準拠" },
+  exports: { "PDFで出力": "PDF出力", "PowerPointで出力": "PowerPoint出力", "画像（PNG）で出力": "画像（PNG）出力", "数値が基準を超えたら通知（データドリブンアラート）": "基準値超過時の通知（データドリブンアラート）" },
+  meetingFreq: { "必要なときのみ": "必要時のみ" },
+  meetingTime: { "お昼（12〜13時）": "昼（12〜13時）" },
+};
 
 // 以前の保存データを新しい入力形式へ引き継ぐ
 // ・データの旧自由記述（提供形式 / 置き場所 / 更新頻度）→ 結合キー・補足欄へ
@@ -2271,6 +2289,11 @@ function migrateLegacy(data) {
       if (val) append(`chk_${m[1]}_location`, `担当・期限: ${val}`);
       delete d[k];
     }
+  });
+  // 選択肢の名称変更：以前の名称で保存された選択を、現在の名称へ読み替える
+  Object.keys(d).forEach((k) => {
+    const names = RENAMED_OPTIONS[k.replace(/^(?:src|dash)\d+_/, "")];
+    if (names && d[k]) d[k] = splitChoice(d[k]).map((x) => names[x] || x).join(CHOICE_SEP);
   });
   return d;
 }
@@ -2389,7 +2412,7 @@ function removeListItem(prefix, idx) {
 function buildColorsBlock(sec, it) {
   const wrap = el("div", { class: "qa qa-colors" });
   wrap.append(el("div", { class: "q" }, it.q));
-  wrap.append(el("div", { class: "choice-label colors-label" }, "キーカラー（コーポレートカラー・メインで使いたい色）"));
+  wrap.append(el("div", { class: "choice-label colors-label" }, "キーカラー（コーポレートカラー・メインカラー）"));
   wrap.append(el("div", { class: "list", id: "list-" + sec.list.prefix }));
   wrap.append(listAddButton(sec.list));
   return wrap;
@@ -2764,7 +2787,7 @@ function buildPlanTask(it) {
     owner,
     el("input", { type: "text", class: "plan-who", list: PLAN_PEOPLE_LIST, dataset: { key: scopeKey(it.key, "who") }, placeholder: "担当者", "aria-label": `${it.label}の担当者` }),
     el("input", { type: "date", class: "plan-due", dataset: { key: scopeKey(it.key, "due") }, "aria-label": `${it.label}の期限` }),
-    el("input", { type: "text", class: "plan-note", dataset: { key: scopeKey(it.key, "note") }, placeholder: "どこまで対応するか", "aria-label": `${it.label}の範囲・条件` }),
+    el("input", { type: "text", class: "plan-note", dataset: { key: scopeKey(it.key, "note") }, placeholder: "対応範囲・条件", "aria-label": `${it.label}の範囲・条件` }),
   );
   return row;
 }
@@ -2774,7 +2797,7 @@ function buildPlan(sec) {
 
   // メンバー
   wrap.append(el("div", { class: "check-group-title" }, "メンバー"));
-  wrap.append(el("div", { class: "plan-hint" }, "先方・自社の関係者を登録します。役割には責任者・承認者・窓口などを書いてください。登録した方は、下の担当者欄の候補に出ます。"));
+  wrap.append(el("div", { class: "plan-hint" }, "先方・自社の関係者を登録します。役割には責任者・承認者・窓口等を記入してください。登録したメンバーは、下の担当者欄に候補として表示されます。"));
   wrap.append(el("div", { class: "list", id: "list-" + sec.members.prefix }));
   wrap.append(listAddButton(sec.members));
   wrap.append(el("datalist", { id: PLAN_PEOPLE_LIST }));
@@ -2782,7 +2805,7 @@ function buildPlan(sec) {
   // 作業・担当・期限（工程の区切りにマイルストーン）
   const head = el("div", { class: "check-group-title plan-title" });
   head.append(el("span", {}, "作業・担当・期限"));
-  const fill = el("button", { type: "button", class: "scope-all", title: "対応が未定の作業に、よくある分担（自社 / 先方 / 共同）を入れます" }, "標準の分担を入れる");
+  const fill = el("button", { type: "button", class: "scope-all", title: "対応が未定の作業に、標準的な分担（自社 / 先方 / 共同）を設定します" }, "標準の分担を適用");
   fill.addEventListener("click", () => fillPlanDefaults(sec));
   head.append(fill);
   wrap.append(head);
@@ -2817,7 +2840,7 @@ function fillPlanDefaults(sec) {
     }
   });
   if (n) onEdit();
-  flashStatus(n ? `対応が未定の ${n} 件に標準の分担を入れました` : "対応が未定の作業はありません");
+  flashStatus(n ? `対応が未定の ${n} 件に標準の分担を適用しました` : "対応が未定の作業はありません");
 }
 
 function planMembers(v) {
